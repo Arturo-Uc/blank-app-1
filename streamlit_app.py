@@ -245,6 +245,7 @@ arbolito_html = """
     line-height: 1.48;
     min-height: 54px;
     margin-bottom: 14px;
+    white-space: pre-line;
   }
 
   .acciones-modal {
@@ -523,7 +524,8 @@ arbolito_html = """
   const ESCALA_ARBOL = 1.45; // Sube (ej. 1.55) o baja (ej. 1.3) para ajustar el tamaño
 
   // Mensaje de broma (cara del carbón):
-  const MENSAJE_BROMA = "¡Feliz Navidad Ingrid!\nSanta te trajo carbón porque te portaste mal este año :( pero siempre tendrás otra oportunidad el siguiente año :D. ";
+  const MENSAJE_BROMA = `¡Feliz Navidad Ingrid!
+Santa te trajo carbón porque te portaste mal este año :( pero siempre tendrás otra oportunidad el siguiente año :D.`;
 
   // Cartita de Santa (reverso personal — puedes usar Enter para separar párrafos):
   const TITULO_CARTA = "Cartita de Santa";
@@ -534,7 +536,7 @@ Asi que aunque me vuelvas a bloquear jajaja o por alguna razón no vuelva a habl
 
 No es necesario que me contestes ni nada, únicamente quería aprovechar la ocación para decírtelo y desearte una feliz navidad! que te la pases bien con las personas que te rodean y espero que a Canelo también le haya tocado regalo :).
 
-Te mando un abrazo enorme.`;
+Te mando un abrazo enorme.
 Y recuerda, ten cuidado con lo que deseas que podrias obtenerlo :).`;
   const FIRMA_CARTA = "— Tu Secret Krampus";
 
