@@ -108,7 +108,7 @@ arbolito_html = """
     backdrop-filter: blur(6px);
   }
 
-  /* Modal de revelación (Carbón) */
+  /* Modal con efecto flip 3D */
   .overlay-modal {
     position: fixed;
     inset: 0;
@@ -129,28 +129,76 @@ arbolito_html = """
     pointer-events: auto;
   }
 
-  .tarjeta-carbon {
+  .tarjeta-flip-wrap {
     width: 100%;
     max-width: 330px;
-    background: linear-gradient(160deg, #1b2230, #10141c);
-    border: 1.5px solid rgba(245, 158, 11, 0.55);
-    border-radius: 24px;
-    padding: 22px 20px 20px;
-    text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    perspective: 1200px;
+    -webkit-perspective: 1200px;
     transform: scale(0.82) translateY(20px);
     transition: transform 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    position: relative;
   }
 
-  .overlay-modal.visible .tarjeta-carbon {
+  .overlay-modal.visible .tarjeta-flip-wrap {
     transform: scale(1) translateY(0);
+  }
+
+  .tarjeta-inner {
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tarjeta-inner.volteada {
+    transform: rotateY(180deg);
+  }
+
+  .cara-frontal,
+  .cara-trasera {
+    border-radius: 24px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Cara frontal: Carbón (broma) */
+  .cara-frontal {
+    position: relative;
+    transform: rotateY(0deg) translateZ(1px);
+    background: linear-gradient(160deg, #1b2230, #10141c);
+    border: 1.5px solid rgba(245, 158, 11, 0.55);
+    padding: 20px 20px 18px;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .tarjeta-inner.volteada .cara-frontal {
+    pointer-events: none;
+  }
+
+  /* Cara trasera: Cartita de Santa (mensaje personal) */
+  .cara-trasera {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg) translateZ(1px);
+    background: linear-gradient(165deg, #fffdf7 0%, #f5ebda 100%);
+    border: 1.5px solid rgba(180, 130, 62, 0.48);
+    padding: 20px 22px 18px;
+    display: flex;
+    flex-direction: column;
+    color: #3f2e21;
+    pointer-events: none;
+  }
+
+  .tarjeta-inner.volteada .cara-trasera {
+    pointer-events: auto;
   }
 
   .contenedor-svg {
     width: 165px;
     height: 138px;
-    margin: 0 auto 8px;
+    margin: 0 auto 6px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -194,8 +242,8 @@ arbolito_html = """
     font-size: 13.5px;
     color: #cbd5e1;
     line-height: 1.48;
-    min-height: 58px;
-    margin-bottom: 16px;
+    min-height: 54px;
+    margin-bottom: 14px;
   }
 
   .acciones-modal {
@@ -223,7 +271,117 @@ arbolito_html = """
     color: #fed7aa;
   }
 
-  .btn-sec:active { transform: scale(0.95); }
+  .btn-carta {
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid rgba(253, 230, 138, 0.44);
+    background: rgba(253, 230, 138, 0.10);
+    color: #fef3c7;
+    padding: 9.5px 12px;
+    border-radius: 12px;
+    font-size: 12.8px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s, border-color 0.2s;
+  }
+
+  .btn-carta:hover {
+    background: rgba(253, 230, 138, 0.18);
+    border-color: rgba(253, 230, 138, 0.65);
+  }
+
+  .btn-sec:active,
+  .btn-carta:active,
+  .btn-papel:active { transform: scale(0.96); }
+
+  /* Estilos internos de la Cartita de Santa */
+  .encabezado-carta {
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .sello-carta {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 6px;
+    display: block;
+  }
+
+  .titulo-carta {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #5c1d1d;
+    letter-spacing: 0.2px;
+  }
+
+  .divisor-carta {
+    width: 56px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #c49a52, transparent);
+    margin: 9px auto 12px;
+    flex-shrink: 0;
+  }
+
+  .cuerpo-carta {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-right: 4px;
+    margin-bottom: 12px;
+    font-size: 13.8px;
+    line-height: 1.6;
+    color: #3f2e21;
+    text-align: left;
+    white-space: pre-line;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .cuerpo-carta::-webkit-scrollbar {
+    width: 4px;
+  }
+  .cuerpo-carta::-webkit-scrollbar-thumb {
+    background: rgba(160, 120, 65, 0.35);
+    border-radius: 4px;
+  }
+
+  .firma-carta {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #6b3e1f;
+    text-align: right;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .acciones-carta {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-papel {
+    flex: 1;
+    border: 1px solid rgba(120, 82, 42, 0.35);
+    background: rgba(120, 82, 42, 0.08);
+    color: #4a311e;
+    padding: 9px 10px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+
+  .btn-papel.arbol {
+    border-color: rgba(20, 83, 45, 0.45);
+    background: #14532d;
+    color: #f0fdf4;
+  }
 </style>
 </head>
 <body>
@@ -240,87 +398,117 @@ arbolito_html = """
   <div class="pista">Toca el regalo para abrirlo</div>
 </div>
 
-<!-- Modal de revelación -->
+<!-- Modal con dos caras: Carbón (frente) y Cartita de Santa (reverso) -->
 <div class="overlay-modal" id="modal">
-  <div class="tarjeta-carbon">
-    <div class="contenedor-svg">
-      <svg id="svg-carbon" class="carbon-animado" viewBox="0 0 180 150" width="165" height="138" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="grad-brasa" cx="50%" cy="55%" r="50%">
-            <stop offset="0%" stop-color="#f97316" stop-opacity="0.72"/>
-            <stop offset="55%" stop-color="#dc2626" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
+  <div class="tarjeta-flip-wrap">
+    <div class="tarjeta-inner" id="tarjeta-inner">
 
-        <!-- Halo de calor cuando se sopla la ceniza -->
-        <ellipse id="halo-brasa" cx="90" cy="96" rx="68" ry="44" fill="url(#grad-brasa)" opacity="0"/>
+      <!-- Cara frontal: broma del carbón -->
+      <div class="cara-frontal">
+        <div class="contenedor-svg">
+          <svg id="svg-carbon" class="carbon-animado" viewBox="0 0 180 150" width="165" height="138" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="grad-brasa" cx="50%" cy="55%" r="50%">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.72"/>
+                <stop offset="55%" stop-color="#dc2626" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
 
-        <!-- Humo animado -->
-        <g fill="#94a3b8">
-          <circle class="humo-svg h1" cx="72" cy="40" r="9"/>
-          <circle class="humo-svg h2" cx="98" cy="34" r="11"/>
-          <circle class="humo-svg h3" cx="116" cy="46" r="8"/>
-        </g>
+            <!-- Halo de calor cuando se sopla la ceniza -->
+            <ellipse id="halo-brasa" cx="90" cy="96" rx="68" ry="44" fill="url(#grad-brasa)" opacity="0"/>
 
-        <!-- Sombra en el piso -->
-        <ellipse cx="90" cy="126" rx="52" ry="11" fill="rgba(0,0,0,0.55)"/>
+            <!-- Humo animado -->
+            <g fill="#94a3b8">
+              <circle class="humo-svg h1" cx="72" cy="40" r="9"/>
+              <circle class="humo-svg h2" cx="98" cy="34" r="11"/>
+              <circle class="humo-svg h3" cx="116" cy="46" r="8"/>
+            </g>
 
-        <!-- Cuerpo multifacetado del carbón -->
-        <polygon points="44,114 34,88 54,60 88,48 124,58 144,82 138,112 104,126 68,125" fill="#171a20" stroke="#0c0e12" stroke-width="2"/>
-        <!-- Facetas para dar volumen -->
-        <polygon points="54,60 88,48 96,76 62,84" fill="#323844"/>
-        <polygon points="88,48 124,58 118,86 96,76" fill="#232730"/>
-        <polygon points="34,88 54,60 62,84 48,108" fill="#252932"/>
-        <polygon points="62,84 96,76 104,112 68,125 48,108" fill="#1d2027"/>
-        <polygon points="96,76 118,86 138,112 104,126 104,112" fill="#12141a"/>
-        <polygon points="118,86 124,58 144,82 138,112" fill="#2d323d"/>
+            <!-- Sombra en el piso -->
+            <ellipse cx="90" cy="126" rx="52" ry="11" fill="rgba(0,0,0,0.55)"/>
 
-        <!-- Reflejo de brasa en facetas inferiores -->
-        <polygon id="brasa-faceta" points="62,84 96,76 104,112 68,125 48,108" fill="#ea580c" opacity="0"/>
-        <polygon id="brasa-faceta-2" points="96,76 118,86 138,112 104,126 104,112" fill="#dc2626" opacity="0"/>
+            <!-- Cuerpo multifacetado del carbón -->
+            <polygon points="44,114 34,88 54,60 88,48 124,58 144,82 138,112 104,126 68,125" fill="#171a20" stroke="#0c0e12" stroke-width="2"/>
+            <!-- Facetas para dar volumen -->
+            <polygon points="54,60 88,48 96,76 62,84" fill="#323844"/>
+            <polygon points="88,48 124,58 118,86 96,76" fill="#232730"/>
+            <polygon points="34,88 54,60 62,84 48,108" fill="#252932"/>
+            <polygon points="62,84 96,76 104,112 68,125 48,108" fill="#1d2027"/>
+            <polygon points="96,76 118,86 138,112 104,126 104,112" fill="#12141a"/>
+            <polygon points="118,86 124,58 144,82 138,112" fill="#2d323d"/>
 
-        <!-- Destellos/brillo mineral sutil -->
-        <polyline points="56,64 87,51 94,74" fill="none" stroke="#64748b" stroke-width="1.5" opacity="0.65"/>
-        <line x1="98" y1="77" x2="115" y2="85" stroke="#475569" stroke-width="1.3" opacity="0.5"/>
+            <!-- Reflejo de brasa en facetas inferiores -->
+            <polygon id="brasa-faceta" points="62,84 96,76 104,112 68,125 48,108" fill="#ea580c" opacity="0"/>
+            <polygon id="brasa-faceta-2" points="96,76 118,86 138,112 104,126 104,112" fill="#dc2626" opacity="0"/>
 
-        <!-- Grietas que se encienden como brasa real -->
-        <g id="brasa-glow" fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0">
-          <polyline points="78,94 86,102 82,114 91,120"/>
-          <polyline points="86,102 102,99 114,108"/>
-          <polyline points="68,100 61,109 64,116"/>
-          <polyline points="102,99 107,89"/>
-        </g>
-        <g id="brasa-mid" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">
-          <polyline points="78,94 86,102 82,114 91,120"/>
-          <polyline points="86,102 102,99 114,108"/>
-          <polyline points="68,100 61,109 64,116"/>
-          <polyline points="102,99 107,89"/>
-        </g>
-        <g id="brasa-core" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0">
-          <polyline points="78,94 86,102 82,114 91,120"/>
-          <polyline points="86,102 102,99 114,108"/>
-          <polyline points="68,100 61,109 64,116"/>
-          <polyline points="102,99 107,89"/>
-        </g>
+            <!-- Destellos/brillo mineral sutil -->
+            <polyline points="56,64 87,51 94,74" fill="none" stroke="#64748b" stroke-width="1.5" opacity="0.65"/>
+            <line x1="98" y1="77" x2="115" y2="85" stroke="#475569" stroke-width="1.3" opacity="0.5"/>
 
-        <!-- Moño rojo puesto encima -->
-        <g transform="translate(88, 52) rotate(-8)">
-          <path d="M0,0 C-14,-18 -30,-8 -20,4 C-14,10 -4,6 0,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
-          <path d="M0,0 C14,-18 30,-8 20,4 C14,10 4,6 0,0 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
-          <path d="M-2,2 L-10,16 L-3,13 L0,5 Z" fill="#b91c1c"/>
-          <path d="M2,2 L12,16 L5,13 L0,5 Z" fill="#dc2626"/>
-          <circle cx="0" cy="0" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>
-        </g>
-      </svg>
-    </div>
+            <!-- Grietas que se encienden como brasa real -->
+            <g id="brasa-glow" fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+              <polyline points="78,94 86,102 82,114 91,120"/>
+              <polyline points="86,102 102,99 114,108"/>
+              <polyline points="68,100 61,109 64,116"/>
+              <polyline points="102,99 107,89"/>
+            </g>
+            <g id="brasa-mid" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">
+              <polyline points="78,94 86,102 82,114 91,120"/>
+              <polyline points="86,102 102,99 114,108"/>
+              <polyline points="68,100 61,109 64,116"/>
+              <polyline points="102,99 107,89"/>
+            </g>
+            <g id="brasa-core" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+              <polyline points="78,94 86,102 82,114 91,120"/>
+              <polyline points="86,102 102,99 114,108"/>
+              <polyline points="68,100 61,109 64,116"/>
+              <polyline points="102,99 107,89"/>
+            </g>
 
-    <div class="titulo-broma">¡Te tocó carbón! 🪨</div>
-    <p class="texto-broma" id="texto-broma"></p>
+            <!-- Moño rojo puesto encima -->
+            <g transform="translate(88, 52) rotate(-8)">
+              <path d="M0,0 C-14,-18 -30,-8 -20,4 C-14,10 -4,6 0,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+              <path d="M0,0 C14,-18 30,-8 20,4 C14,10 4,6 0,0 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+              <path d="M-2,2 L-10,16 L-3,13 L0,5 Z" fill="#b91c1c"/>
+              <path d="M2,2 L12,16 L5,13 L0,5 Z" fill="#dc2626"/>
+              <circle cx="0" cy="0" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>
+            </g>
+          </svg>
+        </div>
 
-    <div class="acciones-modal">
-      <button class="btn-sec ceniza" onclick="soplarCeniza()">💨 Soplar ceniza</button>
-      <button class="btn-sec" onclick="cerrarModal()">🎄 Ver arbolito</button>
+        <div class="titulo-broma">¡Te tocó carbón! 🪨</div>
+        <p class="texto-broma" id="texto-broma"></p>
+
+        <div class="acciones-modal">
+          <button class="btn-sec ceniza" onclick="soplarCeniza()">💨 Soplar ceniza</button>
+          <button class="btn-sec" onclick="cerrarModal()">🎄 Ver arbolito</button>
+        </div>
+        <button class="btn-carta" onclick="voltearACarta()">💌 Leer cartita de Santa</button>
+      </div>
+
+      <!-- Cara trasera: nota personal -->
+      <div class="cara-trasera">
+        <div class="encabezado-carta">
+          <svg class="sello-carta" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="20" fill="#991b1b"/>
+            <circle cx="24" cy="24" r="15.5" fill="none" stroke="#fde68a" stroke-width="1" stroke-opacity="0.65"/>
+            <path d="M13 18.5h22a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H13a1.5 1.5 0 0 1-1.5-1.5V20a1.5 1.5 0 0 1 1.5-1.5z" fill="#fffdf7" fill-opacity="0.95"/>
+            <path d="M12.2 19.3 24 26.8l11.8-7.5" fill="none" stroke="#991b1b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="titulo-carta" id="titulo-carta"></div>
+          <div class="divisor-carta"></div>
+        </div>
+
+        <div class="cuerpo-carta" id="texto-personal"></div>
+        <div class="firma-carta" id="firma-carta"></div>
+
+        <div class="acciones-carta">
+          <button class="btn-papel" onclick="volverACarbon()">← Volver</button>
+          <button class="btn-papel arbol" onclick="cerrarModal()">🎄 Ver arbolito</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -332,8 +520,17 @@ arbolito_html = """
   const REMITENTE = "Arturo";
   const ESCALA_ARBOL = 1.45; // Sube (ej. 1.55) o baja (ej. 1.3) para ajustar el tamaño
 
-  // Personaliza aquí el único mensaje que saldrá al abrir el regalo:
+  // Mensaje de broma (cara del carbón):
   const MENSAJE_BROMA = "¡Feliz Navidad, Ingrid! Santa revisó tu historial de todo el 2026 y dijo que con este carbón ya saliste bien librada. Igual se te quiere mucho, ¡pásala increíble!";
+
+  // Cartita de Santa (reverso personal — puedes usar Enter para separar párrafos):
+  const TITULO_CARTA = "Cartita de Santa";
+  const MENSAJE_PERSONAL = `Ingrid, fuera de la broma del carbón, quería aprovechar para desearte una muy Feliz Navidad.
+
+Gracias por tu amistad y por los buenos momentos de este año. Ojalá pases unas fiestas muy tranquilas y bonitas junto a tu familia, y que el 2027 venga lleno de salud, calma y cosas buenas para ti.
+
+Un abrazo enorme.`;
+  const FIRMA_CARTA = "— Arturo";
 
   // =========================================================
   // 1. AUDIO NATIVO SINTETIZADO (WEB AUDIO API, SIN MP3)
@@ -389,7 +586,6 @@ arbolito_html = """
         osc.stop(t + offset + 0.14);
       });
 
-      // Ligero sonido de algo pesado rodando adentro
       const ruido = crearRuido(ac, 0.16);
       const filtro = ac.createBiquadFilter();
       filtro.type = 'bandpass';
@@ -411,7 +607,6 @@ arbolito_html = """
     try {
       const t = ac.currentTime;
 
-      // Pop de la tapa + soplido de humo
       const pop = ac.createOscillator();
       const popGain = ac.createGain();
       pop.type = 'sine';
@@ -437,7 +632,6 @@ arbolito_html = """
       gPoof.connect(ac.destination);
       poof.start(t);
 
-      // Discreto "womp-womp" de broma
       const notas = [
         { ini: 0.24, dur: 0.22, f1: 262, f2: 247 },
         { ini: 0.48, dur: 0.42, f1: 233, f2: 192 }
@@ -484,7 +678,6 @@ arbolito_html = """
       gain.connect(ac.destination);
       ruido.start(t);
 
-      // Pequeño chisporroteo cuando la brasa ya está encendida
       if (calor > 0.3) {
         const chispas = crearRuido(ac, 0.14);
         const fAlta = ac.createBiquadFilter();
@@ -498,6 +691,28 @@ arbolito_html = """
         gAlta.connect(ac.destination);
         chispas.start(t + 0.06);
       }
+    } catch (e) {}
+  }
+
+  function reproducirVolteoCarta() {
+    const ac = obtenerAudio();
+    if (!ac) return;
+    try {
+      const t = ac.currentTime;
+      const ruido = crearRuido(ac, 0.22);
+      const filtro = ac.createBiquadFilter();
+      filtro.type = 'bandpass';
+      filtro.frequency.setValueAtTime(920, t);
+      filtro.frequency.exponentialRampToValueAtTime(420, t + 0.22);
+      filtro.Q.setValueAtTime(0.9, t);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      ruido.connect(filtro);
+      filtro.connect(gain);
+      gain.connect(ac.destination);
+      ruido.start(t);
     } catch (e) {}
   }
 
@@ -575,7 +790,6 @@ arbolito_html = """
     });
   }
 
-  // Base circular de nieve bajo el árbol (y = 112)
   for (let i = 0; i < 75; i++) {
     const ang = Math.random() * Math.PI * 2;
     const rad = Math.sqrt(Math.random()) * 118;
@@ -589,7 +803,6 @@ arbolito_html = """
     });
   }
 
-  // Tronco (y = 68 a 112)
   for (let y = 70; y <= 110; y += 5) {
     for (let a = 0; a < 8; a++) {
       const ang = (a / 8) * Math.PI * 2;
@@ -604,7 +817,6 @@ arbolito_html = """
     }
   }
 
-  // Follaje de abeto en capas cónicas escalonadas (y = -148 a +76)
   const totalAgujas = 680;
   const verdes = ['#0b522c', '#0f6b3a', '#148347', '#199953', '#12703d'];
   for (let i = 0; i < totalAgujas; i++) {
@@ -627,7 +839,6 @@ arbolito_html = """
     });
   }
 
-  // Guirnalda dorada en espiral
   const totalGuirnalda = 110;
   for (let i = 0; i < totalGuirnalda; i++) {
     const t = i / totalGuirnalda;
@@ -643,7 +854,6 @@ arbolito_html = """
     });
   }
 
-  // Luces cálidas parpadeantes
   const coloresLuz = ['#fef08a', '#fed7aa', '#fca5a5', '#bae6fd', '#fde047'];
   for (let i = 0; i < 54; i++) {
     const t = (i + 0.5) / 54;
@@ -661,7 +871,6 @@ arbolito_html = """
     });
   }
 
-  // Esferas brillantes
   const coloresEsfera = [
     { base: '#dc2626', brillo: '#fca5a5' },
     { base: '#eab308', brillo: '#fef9c3' },
@@ -686,7 +895,6 @@ arbolito_html = """
     });
   }
 
-  // Definición de la caja de regalo 3D debajo del árbol
   const REGALO = { cx: 48, cy: 93, cz: 46, h: 19 };
   const TAPA_DESTINO = { cx: 76, cy: 106, cz: -16, rx: 0.08, ry: 1.65, rz: 0.14 };
 
@@ -704,7 +912,6 @@ arbolito_html = """
     { idx: [0, 1, 5, 4], color: '#ef4444', interior: '#181c26', normal: [0, -1, 0], esTapa: true }
   ];
 
-  // Trocitos de carbón que se alcanzan a ver adentro cuando la caja queda abierta
   const carbonesCaja = [
     { ox: -5, oy: 6, oz: -3, r: 6.5, c: '#1f242e' },
     { ox: 6,  oy: 8, oz: 4,  r: 5.5, c: '#292f3b' },
@@ -726,8 +933,7 @@ arbolito_html = """
   let estrellaPantalla = { x: 0, y: 0, r: 30 };
   let tiempo = 0;
 
-  // Estados de la broma y extras
-  let estadoRegalo = 'cerrado'; // 'cerrado' | 'abriendo' | 'abierto'
+  let estadoRegalo = 'cerrado';
   let toquesRegalo = 0;
   let shakeTiempo = 0;
   let shakeIntensidad = 0;
@@ -901,7 +1107,6 @@ arbolito_html = """
       dec: 0.017
     });
 
-    // Chispitas doradas alrededor de la estrella del pino
     for (let i = 0; i < 16; i++) {
       const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.2;
       const vel = 1.8 + Math.random() * 2.8;
@@ -930,7 +1135,6 @@ arbolito_html = """
       pulsoEstrellaExtra = Math.max(0, pulsoEstrellaExtra - 0.035);
     }
 
-    // Estrellas de fondo
     for (let i = 0; i < estrellasFondo.length; i++) {
       const s = estrellasFondo[i];
       const alfa = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tiempo * 1.4 + s.fase));
@@ -940,7 +1144,6 @@ arbolito_html = """
       ctx.fill();
     }
 
-    // Estrellas fugaces detrás del arbolito
     for (let i = estrellasFugaces.length - 1; i >= 0; i--) {
       const ef = estrellasFugaces[i];
       ef.x += ef.vx;
@@ -971,17 +1174,14 @@ arbolito_html = """
       ctx.fill();
     }
 
-    // Rotación suave automática + inercia tras arrastrar
     if (!arrastrando) {
       anguloY += velocidadY;
       velocidadY += (0.0085 - velocidadY) * 0.04;
     }
 
-    // Viento suave de la nieve acoplado a la velocidad de giro (bola de nieve)
     const objetivoViento = Math.max(-0.016, Math.min(0.016, (velocidadY - 0.0085) * 0.14));
     vientoNieve += (objetivoViento - vientoNieve) * 0.12;
 
-    // Actualización de sacudida del regalo
     let shiftX = 0, liftBox = 0, tiltZ = 0, lidHop = 0;
     if (shakeTiempo > 0) {
       shakeTiempo = Math.max(0, shakeTiempo - 0.016);
@@ -995,7 +1195,6 @@ arbolito_html = """
       }
     }
 
-    // Animación de apertura de la tapa
     if (estadoRegalo === 'abriendo') {
       progresoApertura = Math.min(1, progresoApertura + 0.042);
       if (progresoApertura >= 1) {
@@ -1029,7 +1228,6 @@ arbolito_html = """
       colaDibujo.push({ ...e, sx: p.x, sy: p.y, sz: p.z, esc: p.escala });
     }
 
-    // Construir vértices de la caja con la sacudida pivotando sobre la nieve (y = 112)
     const vBoxWorld = verticesLocalesCubo.map(([vx, vy, vz]) => {
       const lx = vx * REGALO.h;
       const ly = REGALO.cy + vy * REGALO.h - 112;
@@ -1050,7 +1248,6 @@ arbolito_html = """
 
     const mostrarTapaSeparada = (estadoRegalo !== 'cerrado') || (toquesRegalo === 2 && shakeTiempo > 0.02);
 
-    // Caras de la caja (cuando se abre usa back-face culling para ver el interior oscuro real)
     for (let i = 0; i < carasCubo.length; i++) {
       const cara = carasCubo[i];
       if (mostrarTapaSeparada && cara.esTapa) continue;
@@ -1079,7 +1276,6 @@ arbolito_html = """
       }
     }
 
-    // Carbón visible dentro de la caja cuando está abierta
     if (estadoRegalo !== 'cerrado') {
       carbonesCaja.forEach(c => {
         const cp = proyectar(REGALO.cx + c.ox, REGALO.cy + c.oy, REGALO.cz + c.oz, cosY, sinY, cosX, sinX, fov, cx, cy);
@@ -1087,7 +1283,6 @@ arbolito_html = """
       });
     }
 
-    // Tapa separada (saltando en toque 2, volando al abrir o descansando en la nieve)
     if (mostrarTapaSeparada) {
       let lcx, lcy, lcz, lrx, lry, lrz;
       if (estadoRegalo === 'cerrado') {
@@ -1126,7 +1321,6 @@ arbolito_html = """
       const bowP = proyectar(lcx + bowLocal.x, lcy + bowLocal.y, lcz + bowLocal.z, cosY, sinY, cosX, sinX, fov, cx, cy);
       colaDibujo.push({ tipo: 'mono', sx: bowP.x, sy: bowP.y, sz: bowP.z - 2, esc: bowP.escala });
     } else {
-      // Moño pegado a la caja cerrada
       const bowLocal = {
         x: REGALO.cx + shiftX + Math.sin(tiltZ) * (REGALO.h + 22),
         y: 112 - liftBox - Math.cos(tiltZ) * (REGALO.h + 22),
@@ -1136,7 +1330,6 @@ arbolito_html = """
       colaDibujo.push({ tipo: 'mono', sx: bowP.x, sy: bowP.y, sz: bowP.z - 2, esc: bowP.escala });
     }
 
-    // Hilito continuo de humo saliendo de la caja ya abierta
     if (estadoRegalo === 'abierto' && Math.random() < 0.095 && humoCaja.length < 36) {
       humoCaja.push({
         x: REGALO.cx + (Math.random() - 0.5) * 10,
@@ -1167,12 +1360,10 @@ arbolito_html = """
       colaDibujo.push({ tipo: 'humoCaja', sx: hp.x, sy: hp.y, r: h.r * hp.escala, alfa: h.alfa, sz: hp.z - 1 });
     }
 
-    // Estrella superior del árbol
     const starP = proyectar(0, -158, 0, cosY, sinY, cosX, sinX, fov, cx, cy);
     estrellaPantalla = { x: starP.x, y: starP.y, r: Math.max(28, 28 * starP.escala) };
     colaDibujo.push({ tipo: 'estrella', sx: starP.x, sy: starP.y, sz: starP.z - 5, esc: starP.escala });
 
-    // Ordenar de atrás hacia adelante
     colaDibujo.sort((a, b) => b.sz - a.sz);
 
     for (let i = 0; i < colaDibujo.length; i++) {
@@ -1301,7 +1492,6 @@ arbolito_html = """
       ctx.fillText(texto, giftCenter.x, ly + 3);
     }
 
-    // Nieve con inclinación reactiva al giro (efecto bola de nieve)
     const intensidadViento = Math.abs(vientoNieve);
     for (let i = 0; i < coposNieve.length; i++) {
       const c = coposNieve[i];
@@ -1397,10 +1587,12 @@ arbolito_html = """
   function animarCeniza() {
     ctxCeniza.clearRect(0, 0, ancho, alto);
 
+    const enCarta = tarjetaInner.classList.contains('volteada');
+
     if (calorBrasa > 0) {
       calorBrasa = Math.max(0, calorBrasa - 0.0026);
       actualizarBrasaVisual();
-      if (calorBrasa > 0.35 && modal.classList.contains('visible') && Math.random() < calorBrasa * 0.25) {
+      if (!enCarta && calorBrasa > 0.35 && modal.classList.contains('visible') && Math.random() < calorBrasa * 0.25) {
         particulasCeniza.push({
           x: ancho / 2 + (Math.random() - 0.5) * 44,
           y: alto / 2 - 42 + (Math.random() - 0.5) * 16,
@@ -1438,14 +1630,22 @@ arbolito_html = """
   animarCeniza();
 
   // =========================================================
-  // 8. CONTROLES DEL MODAL Y SECUENCIA DE APERTURA
+  // 8. CONTROLES DEL MODAL, FLIP Y SECUENCIA DE APERTURA
   // =========================================================
   const modal = document.getElementById('modal');
+  const tarjetaInner = document.getElementById('tarjeta-inner');
   const txtBroma = document.getElementById('texto-broma');
+  const tituloCarta = document.getElementById('titulo-carta');
+  const txtPersonal = document.getElementById('texto-personal');
+  const firmaCarta = document.getElementById('firma-carta');
   const svgCarbon = document.getElementById('svg-carbon');
 
   function mostrarModalCarbon() {
     txtBroma.textContent = MENSAJE_BROMA;
+    tituloCarta.textContent = TITULO_CARTA;
+    txtPersonal.textContent = MENSAJE_PERSONAL;
+    firmaCarta.textContent = FIRMA_CARTA;
+    tarjetaInner.classList.remove('volteada');
     modal.classList.add('visible');
     lanzarExplosionCeniza(ancho / 2, alto / 2, 42, 0.25);
   }
@@ -1489,8 +1689,22 @@ arbolito_html = """
     lanzarExplosionCeniza(ancho / 2, alto / 2 - 40, 34, calorBrasa);
   }
 
+  function voltearACarta() {
+    particulasCeniza.length = 0;
+    tarjetaInner.classList.add('volteada');
+    reproducirVolteoCarta();
+  }
+
+  function volverACarbon() {
+    tarjetaInner.classList.remove('volteada');
+    reproducirVolteoCarta();
+  }
+
   function cerrarModal() {
     modal.classList.remove('visible');
+    setTimeout(() => {
+      tarjetaInner.classList.remove('volteada');
+    }, 380);
   }
 </script>
 </body>
