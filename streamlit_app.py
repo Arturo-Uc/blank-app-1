@@ -525,18 +525,17 @@ arbolito_html = """
 
   // Mensaje de broma (cara del carbón):
   const MENSAJE_BROMA = `¡Feliz Navidad Ingrid!🎄
-Santa te trajo carbón porque te portaste mal😞 pero siempre tendrás otra oportunidad el siguiente año :D.`;
+Santa te trajo carbón porque te portaste mal🤭 pero siempre tendrás otra oportunidad el siguiente año 😁.`;
 
   // Cartita de Santa:
   const TITULO_CARTA = "Cartita de Santa";
-  const MENSAJE_PERSONAL = `Una disculpa pero me voy a poner cursi jaja pero quiero desearte una feliz navidad y espero haberte sacado al menos una sonrisa, con eso creo que ya sería un gran regalo. 
+  const MENSAJE_PERSONAL = `Una disculpa pero me voy a poner cursi jaja pero quiero desearte una feliz navidad y espero haberte sacado al menos una sonrisa, con eso ya sería un gran regalo. 
   
-Espero puedas disfrutar todo lo que tienes, que siempre habrá algún motivo para sonreír, y si no, aquí estaré molestando cada vez más😁 tuviste mala suerte de toparte conmigo :D.
+Espero puedas disfrutar todo lo que tiene y que siempre encuentres algún motivo para sonreír, y si no, aquí estaré molestando cada vez más😁 tuviste mala suerte de toparte conmigo🤭.
 
-Se que te conozco muy poco y soy un desconocido para ti jaja pero el muy poco tiempo que he hablado contigo me has regalado cosas muy lindas, aunque no lo creas y suene exagerado, pero soy una persona muy sentimental :'(.
-Asi que aunque me vuelvas a bloquear jajaja o por alguna razón no vuelva a hablar contigo, no importa porque siempre te estaré agradecido :').
+Se que nos conocemos muy poco y hemos hablado por muy poco tiempo, pero a pesar de eso me has regalado cosas muy lindas, aunque no lo creas o suene exagerado, y te agradezco por eso (ya se, soy bien sentimental y dramático jaja🥲).
 
-Únicamente quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases bien con las personas que te rodean y espero que a Canelo también le haya tocado regalo :).
+Sólo quería quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases increíble con las personas que te rodean y espero que a Canelo también le haya tocado regalo 😊.
 
 Te mando un abrazo enorme.
 Y recuerda, ten cuidado con lo que deseas que podrias obtenerlo :).`;
