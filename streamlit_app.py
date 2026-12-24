@@ -525,13 +525,13 @@ arbolito_html = """
 
   // Mensaje de broma (cara del carbón):
   const MENSAJE_BROMA = `¡Feliz Navidad Ingrid!🎄
-Santa te trajo carbón porque te portaste mal :( pero siempre tendrás otra oportunidad el siguiente año :D.`;
+Santa te trajo carbón porque te portaste mal😞 pero siempre tendrás otra oportunidad el siguiente año :D.`;
 
   // Cartita de Santa:
   const TITULO_CARTA = "Cartita de Santa";
   const MENSAJE_PERSONAL = `Una disculpa pero me voy a poner cursi jaja pero quiero desearte una feliz navidad y espero haberte sacado al menos una sonrisa, con eso creo que ya sería un gran regalo. 
   
-Disfruta todo lo que tienes, que siempre habrá algún motivo para sonreír, y si no, aquí estaré molestando cada vez más jaja tuviste mala suerte de toparte conmigo :D.
+Espero puedas disfrutar todo lo que tienes, que siempre habrá algún motivo para sonreír, y si no, aquí estaré molestando cada vez más😁 tuviste mala suerte de toparte conmigo :D.
 
 Se que te conozco muy poco y soy un desconocido para ti jaja pero el muy poco tiempo que he hablado contigo me has regalado cosas muy lindas, aunque no lo creas y suene exagerado, pero soy una persona muy sentimental :'(.
 Asi que aunque me vuelvas a bloquear jajaja o por alguna razón no vuelva a hablar contigo, no importa porque siempre te estaré agradecido :').
