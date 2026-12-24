@@ -326,6 +326,7 @@ arbolito_html = """
 
   .cuerpo-carta {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
@@ -920,8 +921,26 @@ Un abrazo enorme.`;
   ];
 
   // =========================================================
-  // 4. ESTADO DE INTERACCIÓN, SUSPENSO Y EFECTOS
+  // 4. REFERENCIAS DEL DOM (MODAL Y BRASA) Y ESTADO
   // =========================================================
+  const modal = document.getElementById('modal');
+  const tarjetaInner = document.getElementById('tarjeta-inner');
+  const txtBroma = document.getElementById('texto-broma');
+  const tituloCarta = document.getElementById('titulo-carta');
+  const txtPersonal = document.getElementById('texto-personal');
+  const firmaCarta = document.getElementById('firma-carta');
+  const svgCarbon = document.getElementById('svg-carbon');
+
+  const haloBrasa = document.getElementById('halo-brasa');
+  const brasaGlow = document.getElementById('brasa-glow');
+  const brasaMid = document.getElementById('brasa-mid');
+  const brasaCore = document.getElementById('brasa-core');
+  const brasaFaceta = document.getElementById('brasa-faceta');
+  const brasaFaceta2 = document.getElementById('brasa-faceta-2');
+
+  let particulasCeniza = [];
+  let timerResetCarta = null;
+
   let anguloY = -0.35;
   let inclinacionX = 0.22;
   let velocidadY = 0.0085;
@@ -1522,19 +1541,10 @@ Un abrazo enorme.`;
 
     requestAnimationFrame(animarEscena);
   }
-  animarEscena();
 
   // =========================================================
   // 7. SISTEMA DE CENIZA, HUMO, CHISPAS Y BRASA VIVA
   // =========================================================
-  let particulasCeniza = [];
-  const haloBrasa = document.getElementById('halo-brasa');
-  const brasaGlow = document.getElementById('brasa-glow');
-  const brasaMid = document.getElementById('brasa-mid');
-  const brasaCore = document.getElementById('brasa-core');
-  const brasaFaceta = document.getElementById('brasa-faceta');
-  const brasaFaceta2 = document.getElementById('brasa-faceta-2');
-
   function actualizarBrasaVisual() {
     const parpadeo = 0.88 + 0.12 * Math.sin(tiempo * 9.5) * Math.cos(tiempo * 4.8);
     const h = Math.min(1, calorBrasa * parpadeo);
@@ -1627,20 +1637,12 @@ Un abrazo enorme.`;
     ctxCeniza.globalAlpha = 1;
     requestAnimationFrame(animarCeniza);
   }
-  animarCeniza();
 
   // =========================================================
   // 8. CONTROLES DEL MODAL, FLIP Y SECUENCIA DE APERTURA
   // =========================================================
-  const modal = document.getElementById('modal');
-  const tarjetaInner = document.getElementById('tarjeta-inner');
-  const txtBroma = document.getElementById('texto-broma');
-  const tituloCarta = document.getElementById('titulo-carta');
-  const txtPersonal = document.getElementById('texto-personal');
-  const firmaCarta = document.getElementById('firma-carta');
-  const svgCarbon = document.getElementById('svg-carbon');
-
   function mostrarModalCarbon() {
+    clearTimeout(timerResetCarta);
     txtBroma.textContent = MENSAJE_BROMA;
     tituloCarta.textContent = TITULO_CARTA;
     txtPersonal.textContent = MENSAJE_PERSONAL;
@@ -1690,22 +1692,29 @@ Un abrazo enorme.`;
   }
 
   function voltearACarta() {
+    clearTimeout(timerResetCarta);
     particulasCeniza.length = 0;
     tarjetaInner.classList.add('volteada');
     reproducirVolteoCarta();
   }
 
   function volverACarbon() {
+    clearTimeout(timerResetCarta);
     tarjetaInner.classList.remove('volteada');
     reproducirVolteoCarta();
   }
 
   function cerrarModal() {
     modal.classList.remove('visible');
-    setTimeout(() => {
+    clearTimeout(timerResetCarta);
+    timerResetCarta = setTimeout(() => {
       tarjetaInner.classList.remove('volteada');
     }, 380);
   }
+
+  // Iniciar ambos bucles ya que todas las referencias están listas
+  animarEscena();
+  animarCeniza();
 </script>
 </body>
 </html>
