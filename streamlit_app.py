@@ -535,7 +535,7 @@ Espero puedas disfrutar todo lo que tienes y que siempre encuentres algún motiv
 
 Se que nos conocemos muy poco y hemos hablado por muy poco tiempo, pero a pesar de eso me has regalado cosas muy lindas, aunque no lo creas o suene exagerado, y te agradezco por eso (ya se, soy bien sentimental y dramático jaja🥲).
 
-Sólo quería quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases increíble con las personas que te rodean y espero que a Canelo también le haya tocado regalo 😊.
+Sólo quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases increíble con las personas que te rodean y espero que a Canelo también le haya tocado regalo 😊.
 
 Te mando un abrazo enorme.
 Y recuerda, ten cuidado con lo que deseas que podrias obtenerlo :).`;
