@@ -523,16 +523,20 @@ arbolito_html = """
   const ESCALA_ARBOL = 1.45; // Sube (ej. 1.55) o baja (ej. 1.3) para ajustar el tamaño
 
   // Mensaje de broma (cara del carbón):
-  const MENSAJE_BROMA = "¡Feliz Navidad, Ingrid! Santa revisó tu historial de todo el 2026 y dijo que con este carbón ya saliste bien librada. Igual se te quiere mucho, ¡pásala increíble!";
+  const MENSAJE_BROMA = "¡Feliz Navidad Ingrid!\nSanta te trajo carbón porque te portaste mal este año :( pero siempre tendrás otra oportunidad el siguiente año :D. ";
 
   // Cartita de Santa (reverso personal — puedes usar Enter para separar párrafos):
   const TITULO_CARTA = "Cartita de Santa";
-  const MENSAJE_PERSONAL = `Ingrid, fuera de la broma del carbón, quería aprovechar para desearte una muy Feliz Navidad.
+  const MENSAJE_PERSONAL = `Me voy a poner cursi ahora jaja pero quiero desearte una feliz navidad y espero haberte sacado al menos una sonrisa, con eso creo que ya sería un gran regalo. Disfruta todo lo que tienes, que siempre habrá algún motivo para sonreír, y si no, aquí estaré molestando cada vez más, tuviste mala suerte de toparte conmigo :D.
 
-Gracias por tu amistad y por los buenos momentos de este año. Ojalá pases unas fiestas muy tranquilas y bonitas junto a tu familia, y que el 2027 venga lleno de salud, calma y cosas buenas para ti.
+Se que te conozco muy poco y soy un desconocido para ti jaja pero el muy poco tiempo que he hablado contigo me has regalado cosas muy lindas, aunque no lo creas y suene exagerado, pero soy una persona muy sentimental :'(.
+Asi que aunque me vuelvas a bloquear jajaja o por alguna razón no vuelva a hablar contigo, no importa porque siempre te estaré agradecido :').
 
-Un abrazo enorme.`;
-  const FIRMA_CARTA = "— Arturo";
+No es necesario que me contestes ni nada, únicamente quería aprovechar la ocación para decírtelo y desearte una feliz navidad! que te la pases bien con las personas que te rodean y espero que a Canelo también le haya tocado regalo :).
+
+Te mando un abrazo enorme.`;
+Y recuerda, ten cuidado con lo que deseas que podrias obtenerlo :).`;
+  const FIRMA_CARTA = "— Tu Secret Krampus";
 
   // =========================================================
   // 1. AUDIO NATIVO SINTETIZADO (WEB AUDIO API, SIN MP3)
