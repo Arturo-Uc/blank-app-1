@@ -1789,7 +1789,7 @@ Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
   function mostrarAvisoCandado() {
     const ms = calcularRestante();
     const totalMin = Math.ceil(ms / 60000);
-    let mensaje = 'Todavía no es hora 🎅 Faltan ' + formatearTiempo(ms);
+    let mensaje = 'Todavía no es hora Faltan ' + formatearTiempo(ms);
     if (totalMin <= 1) {
       mensaje = '¡Ya casi! Falta menos de un minuto 🎁';
     }
