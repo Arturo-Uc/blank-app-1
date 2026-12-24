@@ -296,17 +296,11 @@ arbolito_html = """
   // =========================================================
   // CONFIGURACIÓN FÁCIL DE EDITAR
   // =========================================================
-  const REMITENTE = "Arturo"; // Cambia si prefieres un apodo
-  const DESTINATARIA_CORTA = "Ingrid";
+  const REMITENTE = "Arturo";
+  const ESCALA_ARBOL = 1.45; // Sube (ej. 1.55) o baja (ej. 1.3) para ajustar el tamaño
 
-  const FRASES_BROMA = [
-    `¡Feliz Navidad, ${DESTINATARIA_CORTA}! Santa revisó tu historial de todo el 2026 y dijo que con este carbón ya saliste bien librada. Igual se te quiere mucho, ¡pásala increíble!`,
-    "Alerta del Polo Norte: entre más soples la ceniza, menos probabilidades hay de que se convierta en un iPhone.",
-    "Lo bueno: nunca te va a faltar lumbre para una carne asada. ¡Feliz Navidad!",
-    "Santa intentó justificar tu expediente... y terminó poniendo un moño encima del carbón."
-  ];
-
-  let idxFrase = 0;
+  // Personaliza aquí el único mensaje que saldrá al abrir el regalo:
+  const MENSAJE_BROMA = "¡Feliz Navidad, Ingrid! Santa revisó tu historial de todo el 2026 y dijo que con este carbón ya saliste bien librada. Igual se te quiere mucho, ¡pásala increíble!";
 
   // =========================================================
   // 1. CONFIGURACIÓN DE LIENZOS Y DPR
@@ -339,7 +333,6 @@ arbolito_html = """
   const estrellasFondo = [];
   const coposNieve = [];
 
-  // Fondo estrellado y nieve ambiental
   for (let i = 0; i < 45; i++) {
     estrellasFondo.push({
       x: Math.random(),
@@ -482,12 +475,12 @@ arbolito_html = """
   }));
 
   const carasCubo = [
-    { idx: [0, 1, 2, 3], color: '#b91c1c', esTapa: false }, // Trasera
-    { idx: [4, 5, 6, 7], color: '#dc2626', esTapa: false }, // Frontal
-    { idx: [0, 4, 7, 3], color: '#991b1b', esTapa: false }, // Izquierda
-    { idx: [1, 5, 6, 2], color: '#ef4444', esTapa: false }, // Derecha
-    { idx: [3, 2, 6, 7], color: '#7f1d1d', esTapa: false }, // Base
-    { idx: [0, 1, 5, 4], color: '#ef4444', esTapa: true }   // Tapa superior
+    { idx: [0, 1, 2, 3], color: '#b91c1c', esTapa: false },
+    { idx: [4, 5, 6, 7], color: '#dc2626', esTapa: false },
+    { idx: [0, 4, 7, 3], color: '#991b1b', esTapa: false },
+    { idx: [1, 5, 6, 2], color: '#ef4444', esTapa: false },
+    { idx: [3, 2, 6, 7], color: '#7f1d1d', esTapa: false },
+    { idx: [0, 1, 5, 4], color: '#ef4444', esTapa: true }
   ];
 
   // =========================================================
@@ -499,7 +492,7 @@ arbolito_html = """
   let arrastrando = false;
   let ultimoX = 0, ultimoY = 0;
   let distanciaArrastre = 0;
-  let regaloPantalla = { x: 0, y: 0, r: 40 };
+  let regaloPantalla = { x: 0, y: 0, r: 44 };
   let tiempo = 0;
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -550,7 +543,7 @@ arbolito_html = """
     const z1 = x * sinY + z * cosY;
     const y2 = y * cosX - z1 * sinX;
     const z2 = y * sinX + z1 * cosX;
-    const escala = fov / (fov + z2 + 230);
+    const escala = (fov / (fov + z2 + 230)) * ESCALA_ARBOL;
     return { x: cx + x1 * escala, y: cy + y2 * escala, z: z2, escala };
   }
 
@@ -655,7 +648,7 @@ arbolito_html = """
     const sinX = Math.sin(inclinacionX);
     const fov = 380;
     const cx = ancho / 2;
-    const cy = alto / 2 + 24;
+    const cy = alto / 2 + 18;
 
     const baseP = proyectar(0, 112, 0, cosY, sinY, cosX, sinX, fov, cx, cy);
     const gradBase = ctx.createRadialGradient(baseP.x, baseP.y, 10, baseP.x, baseP.y, 155 * baseP.escala);
@@ -677,7 +670,7 @@ arbolito_html = """
 
     const vProj = verticesCubo.map(v => proyectar(v.x, v.y, v.z, cosY, sinY, cosX, sinX, fov, cx, cy));
     const giftCenter = proyectar(REGALO.cx, REGALO.cy, REGALO.cz, cosY, sinY, cosX, sinX, fov, cx, cy);
-    regaloPantalla = { x: giftCenter.x, y: giftCenter.y, r: Math.max(38, 40 * giftCenter.escala) };
+    regaloPantalla = { x: giftCenter.x, y: giftCenter.y, r: Math.max(40, 40 * giftCenter.escala) };
 
     for (let i = 0; i < carasCubo.length; i++) {
       const cara = carasCubo[i];
@@ -790,7 +783,7 @@ arbolito_html = """
 
     if (giftCenter.z < 18) {
       const floatY = Math.sin(tiempo * 3) * 3;
-      const ly = giftCenter.y - 34 * giftCenter.escala + floatY;
+      const ly = giftCenter.y - 36 * giftCenter.escala + floatY;
       ctx.font = 'bold 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -876,15 +869,12 @@ arbolito_html = """
   const svgCarbon = document.getElementById('svg-carbon');
 
   function abrirRegalo() {
-    idxFrase = 0;
-    txtBroma.textContent = FRASES_BROMA[0];
+    txtBroma.textContent = MENSAJE_BROMA;
     modal.classList.add('visible');
     lanzarExplosionCeniza(ancho / 2, alto / 2, 42);
   }
 
   function soplarCeniza() {
-    idxFrase = (idxFrase + 1) % FRASES_BROMA.length;
-    txtBroma.textContent = FRASES_BROMA[idxFrase];
     svgCarbon.classList.remove('sacudir');
     void svgCarbon.offsetWidth;
     svgCarbon.classList.add('sacudir');
