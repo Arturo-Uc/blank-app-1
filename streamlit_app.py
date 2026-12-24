@@ -536,7 +536,7 @@ Espero puedas disfrutar todo lo que tienes, que siempre habrá algún motivo par
 Se que te conozco muy poco y soy un desconocido para ti jaja pero el muy poco tiempo que he hablado contigo me has regalado cosas muy lindas, aunque no lo creas y suene exagerado, pero soy una persona muy sentimental :'(.
 Asi que aunque me vuelvas a bloquear jajaja o por alguna razón no vuelva a hablar contigo, no importa porque siempre te estaré agradecido :').
 
-No es necesario que me contestes ni nada, únicamente quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases bien con las personas que te rodean y espero que a Canelo también le haya tocado regalo :).
+Únicamente quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases bien con las personas que te rodean y espero que a Canelo también le haya tocado regalo :).
 
 Te mando un abrazo enorme.
 Y recuerda, ten cuidado con lo que deseas que podrias obtenerlo :).`;
