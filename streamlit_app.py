@@ -623,7 +623,7 @@ arbolito_html = """
   // Candado de medianoche:
   // Cambia MODO_PRUEBA a true para probar una cuenta regresiva de 10 segundos.
   // IMPORTANTE: regrésalo a false antes de subirlo y enviar el link.
-  const MODO_PRUEBA = false;
+  const MODO_PRUEBA = true;
   const FECHA_APERTURA_MS = MODO_PRUEBA
     ? Date.now() + 10000
     : new Date("2026-12-25T00:00:00-06:00").getTime();
