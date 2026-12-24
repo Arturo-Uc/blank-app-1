@@ -524,21 +524,21 @@ arbolito_html = """
   const ESCALA_ARBOL = 1.45; // Sube (ej. 1.55) o baja (ej. 1.3) para ajustar el tamaño
 
   // Mensaje de broma (cara del carbón):
-  const MENSAJE_BROMA = `¡Feliz Navidad Ingrid!🎄
+  const MENSAJE_BROMA = `¡Feliz Navidad, Ingrid!🎄
 Santa te trajo carbón porque te portaste mal😞 pero siempre tendrás otra oportunidad el siguiente año 😁.`;
 
   // Cartita de Santa:
   const TITULO_CARTA = "Cartita de Santa";
-  const MENSAJE_PERSONAL = `Una disculpa pero me voy a poner cursi jaja pero quiero desearte una feliz navidad y espero haberte sacado al menos una sonrisa, con eso ya sería un gran regalo. 
+  const MENSAJE_PERSONAL = `Me voy a poner cursi jaja pero quiero desearte una Feliz Navidad y espero al menos haberte sacado una sonrisa, con eso ya sería un gran regalo. 
   
-Espero puedas disfrutar todo lo que tienes y que siempre encuentres algún motivo para sonreír, y si no, aquí estaré molestando cada vez más, tuviste mala suerte de toparte conmigo😁.
+Espero que puedas disfrutar todo lo que tienes y que siempre encuentres algún motivo para sonreír, y si no, aquí estaré para molestarte😁.
 
-Se que nos conocemos muy poco y hemos hablado por muy poco tiempo, pero a pesar de eso me has regalado cosas muy lindas, aunque no lo creas o suene exagerado, y te agradezco por eso (ya se, soy bien sentimental y dramático jaja🥲).
+Aún te estoy conociendo, pero sé que eres una persona que se esfuerza mucho, eres muy apasionada y honesta, y eso es de admirarse.
 
-Sólo quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases increíble con las personas que te rodean y espero que a Canelo también le haya tocado regalo 😊.
+Solo quería aprovechar la ocasión para decírtelo y desearte nuevamente una feliz navidad. Que te la pases increíble con las personas que te rodean y espero que a Canelo también le haya tocado regalo 😊.
 
 Te mando un abrazo enorme.
-Y recuerda, ten cuidado con lo que deseas que podrias obtenerlo :).`;
+Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
   const FIRMA_CARTA = "— Tu Secret Krampus";
 
   // =========================================================
