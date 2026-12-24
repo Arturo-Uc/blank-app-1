@@ -95,6 +95,11 @@ arbolito_html = """
     justify-content: center;
     z-index: 6;
     pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .barra-inferior.oculta {
+    opacity: 0;
   }
 
   .pista {
@@ -106,6 +111,92 @@ arbolito_html = """
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.28);
     backdrop-filter: blur(6px);
+  }
+
+  /* Candado y cuenta regresiva de medianoche */
+  #panel-candado {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    color: #f8fafc;
+    text-align: center;
+    max-width: calc(100vw - 28px);
+    transition: opacity 0.5s ease, transform 0.3s ease, background 0.4s ease, border-color 0.4s ease;
+  }
+
+  #panel-candado .candado-titulo {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: #fde68a;
+  }
+
+  #panel-candado .candado-reloj {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+
+  #panel-candado.abierto {
+    border-color: rgba(74, 222, 128, 0.65);
+    background: rgba(20, 83, 45, 0.88);
+  }
+
+  #panel-candado.oculto {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+
+  #panel-candado.sacudir-candado {
+    animation: sacudirCandado 0.45s ease;
+  }
+
+  @keyframes sacudirCandado {
+    0%, 100% { transform: translateX(-50%); }
+    20% { transform: translateX(calc(-50% - 8px)); }
+    40% { transform: translateX(calc(-50% + 8px)); }
+    60% { transform: translateX(calc(-50% - 5px)); }
+    80% { transform: translateX(calc(-50% + 5px)); }
+  }
+
+  #aviso-candado {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translate(-50%, -10px);
+    z-index: 28;
+    pointer-events: none;
+    padding: 9px 16px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    color: #fef3c7;
+    font-size: 13.5px;
+    text-align: center;
+    max-width: calc(100vw - 32px);
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  #aviso-candado.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
   /* Modal con efecto flip 3D */
@@ -391,14 +482,20 @@ arbolito_html = """
 
 <div class="encabezado">
   <div class="titulo">🎄 Arbolito de Ingrid Salazar</div>
-  <div class="subtitulo">1 regalo esperando debajo del pino</div>
+  <div class="subtitulo" id="subtitulo-arbol">1 regalo esperando debajo del pino</div>
 </div>
 
 <canvas id="lienzo-arbol"></canvas>
 <canvas id="lienzo-ceniza"></canvas>
 
-<div class="barra-inferior">
+<div class="barra-inferior" id="barra-inferior">
   <div class="pista">Toca el regalo para abrirlo</div>
+</div>
+
+<div id="aviso-candado" aria-live="polite"></div>
+<div id="panel-candado" aria-live="polite">
+  <div class="candado-titulo" id="candado-titulo">🔒 Tu regalo se abre a medianoche</div>
+  <div class="candado-reloj" id="candado-reloj">--:--:--</div>
 </div>
 
 <!-- Modal con dos caras: Carbón (frente) y Cartita de Santa (reverso) -->
@@ -522,6 +619,14 @@ arbolito_html = """
   // =========================================================
   const REMITENTE = "Arturo";
   const ESCALA_ARBOL = 1.45; // Sube (ej. 1.55) o baja (ej. 1.3) para ajustar el tamaño
+
+  // Candado de medianoche:
+  // Cambia MODO_PRUEBA a true para probar una cuenta regresiva de 10 segundos.
+  // IMPORTANTE: regrésalo a false antes de subirlo y enviar el link.
+  const MODO_PRUEBA = false;
+  const FECHA_APERTURA_MS = MODO_PRUEBA
+    ? Date.now() + 10000
+    : new Date("2026-12-25T00:00:00-06:00").getTime();
 
   // Mensaje de broma (cara del carbón):
   const MENSAJE_BROMA = `¡Feliz Navidad, Ingrid!🎄
@@ -929,7 +1034,7 @@ Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
   ];
 
   // =========================================================
-  // 4. REFERENCIAS DEL DOM (MODAL Y BRASA) Y ESTADO
+  // 4. REFERENCIAS DEL DOM (MODAL, CANDADO Y BRASA) Y ESTADO
   // =========================================================
   const modal = document.getElementById('modal');
   const tarjetaInner = document.getElementById('tarjeta-inner');
@@ -946,8 +1051,20 @@ Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
   const brasaFaceta = document.getElementById('brasa-faceta');
   const brasaFaceta2 = document.getElementById('brasa-faceta-2');
 
+  const subtituloArbol = document.getElementById('subtitulo-arbol');
+  const barraInferior = document.getElementById('barra-inferior');
+  const panelCandado = document.getElementById('panel-candado');
+  const tituloCandado = document.getElementById('candado-titulo');
+  const relojCandado = document.getElementById('candado-reloj');
+  const avisoCandado = document.getElementById('aviso-candado');
+
   let particulasCeniza = [];
   let timerResetCarta = null;
+
+  let regaloDesbloqueado = false;
+  let temporizadorAviso = null;
+  let temporizadorCandado = null;
+  let temporizadorOcultarCandado = null;
 
   let anguloY = -0.35;
   let inclinacionX = 0.22;
@@ -1647,7 +1764,103 @@ Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
   }
 
   // =========================================================
-  // 8. CONTROLES DEL MODAL, FLIP Y SECUENCIA DE APERTURA
+  // 8. CANDADO Y CUENTA REGRESIVA DE MEDIANOCHE
+  // =========================================================
+  function dosDigitos(n) {
+    return String(Math.max(0, n)).padStart(2, '0');
+  }
+
+  function calcularRestante() {
+    return Math.max(0, FECHA_APERTURA_MS - Date.now());
+  }
+
+  function formatearTiempo(ms) {
+    const totalSeg = Math.ceil(ms / 1000);
+    const horas = Math.floor(totalSeg / 3600);
+    const minutos = Math.floor((totalSeg % 3600) / 60);
+    const segundos = totalSeg % 60;
+    return dosDigitos(horas) + ':' + dosDigitos(minutos) + ':' + dosDigitos(segundos);
+  }
+
+  function regaloBloqueado() {
+    return calcularRestante() > 0;
+  }
+
+  function mostrarAvisoCandado() {
+    const ms = calcularRestante();
+    const totalMin = Math.ceil(ms / 60000);
+    let mensaje = 'Todavía no es hora 🎅 Faltan ' + formatearTiempo(ms);
+    if (totalMin <= 1) {
+      mensaje = '¡Ya casi! Falta menos de un minuto 🎁';
+    }
+
+    if (avisoCandado) {
+      avisoCandado.textContent = mensaje;
+      avisoCandado.classList.add('visible');
+      clearTimeout(temporizadorAviso);
+      temporizadorAviso = setTimeout(() => {
+        avisoCandado.classList.remove('visible');
+      }, 2600);
+    }
+
+    if (panelCandado) {
+      panelCandado.classList.remove('sacudir-candado');
+      void panelCandado.offsetWidth;
+      panelCandado.classList.add('sacudir-candado');
+    }
+  }
+
+  function actualizarCandado() {
+    if (!panelCandado || !tituloCandado || !relojCandado) return;
+
+    const restante = calcularRestante();
+
+    if (restante > 0) {
+      regaloDesbloqueado = false;
+      tituloCandado.textContent = '🔒 Tu regalo se abre a medianoche';
+      relojCandado.textContent = formatearTiempo(restante);
+      if (subtituloArbol) subtituloArbol.textContent = '1 regalo esperando la medianoche';
+      if (barraInferior) barraInferior.classList.add('oculta');
+      return;
+    }
+
+    if (temporizadorCandado) {
+      clearInterval(temporizadorCandado);
+      temporizadorCandado = null;
+    }
+
+    if (!regaloDesbloqueado) {
+      regaloDesbloqueado = true;
+      if (subtituloArbol) subtituloArbol.textContent = '1 regalo esperando debajo del pino';
+
+      if (panelCandado.dataset.esperando === '1') {
+        panelCandado.classList.add('abierto');
+        tituloCandado.textContent = '🎄 ¡Ya es Navidad!';
+        relojCandado.textContent = 'Toca tu regalo 🎁';
+        clearTimeout(temporizadorOcultarCandado);
+        temporizadorOcultarCandado = setTimeout(() => {
+          panelCandado.classList.add('oculto');
+          if (barraInferior) barraInferior.classList.remove('oculta');
+        }, 5500);
+      } else {
+        panelCandado.style.display = 'none';
+        if (barraInferior) barraInferior.classList.remove('oculta');
+      }
+    }
+  }
+
+  if (panelCandado) {
+    if (regaloBloqueado()) {
+      panelCandado.dataset.esperando = '1';
+      actualizarCandado();
+      temporizadorCandado = setInterval(actualizarCandado, 250);
+    } else {
+      actualizarCandado();
+    }
+  }
+
+  // =========================================================
+  // 9. CONTROLES DEL MODAL, FLIP Y SECUENCIA DE APERTURA
   // =========================================================
   function mostrarModalCarbon() {
     clearTimeout(timerResetCarta);
@@ -1661,7 +1874,21 @@ Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
   }
 
   function manejarToqueRegalo() {
+    if (regaloBloqueado()) {
+      mostrarAvisoCandado();
+      shakeTiempo = 0.25;
+      shakeIntensidad = 0.5;
+      reproducirGolpeRegalo(1);
+      return;
+    }
+
     if (estadoRegalo === 'abriendo') return;
+
+    if (panelCandado && !panelCandado.classList.contains('oculto') && panelCandado.style.display !== 'none') {
+      clearTimeout(temporizadorOcultarCandado);
+      panelCandado.classList.add('oculto');
+      if (barraInferior) barraInferior.classList.remove('oculta');
+    }
 
     if (estadoRegalo === 'abierto') {
       reproducirRevelacionCarbon();
