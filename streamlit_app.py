@@ -85,50 +85,27 @@ arbolito_html = """
     z-index: 30;
   }
 
-  /* Barra inferior de acción */
+  /* Leyenda inferior */
   .barra-inferior {
     position: absolute;
-    bottom: 18px;
+    bottom: 22px;
     left: 0;
     width: 100%;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    justify-content: center;
     z-index: 6;
     pointer-events: none;
   }
 
   .pista {
-    font-size: 12px;
-    color: #94a3b8;
-    background: rgba(7, 17, 30, 0.55);
-    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #cbd5e1;
+    background: rgba(7, 17, 30, 0.62);
+    padding: 6px 16px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     backdrop-filter: blur(6px);
-  }
-
-  .btn-regalo {
-    pointer-events: auto;
-    background: linear-gradient(135deg, #dc2626, #991b1b);
-    color: #fef3c7;
-    border: 1.5px solid #f59e0b;
-    padding: 11px 22px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.45), 0 0 12px rgba(245, 158, 11, 0.28);
-    animation: pulsoBtn 2.4s ease-in-out infinite;
-    transition: transform 0.15s;
-  }
-
-  .btn-regalo:active { transform: scale(0.94); }
-
-  @keyframes pulsoBtn {
-    0%, 100% { box-shadow: 0 8px 25px rgba(220, 38, 38, 0.45), 0 0 10px rgba(245, 158, 11, 0.25); }
-    50% { box-shadow: 0 8px 30px rgba(220, 38, 38, 0.72), 0 0 22px rgba(245, 158, 11, 0.55); }
   }
 
   /* Modal de revelación (Carbón) */
@@ -168,20 +145,6 @@ arbolito_html = """
 
   .overlay-modal.visible .tarjeta-carbon {
     transform: scale(1) translateY(0);
-  }
-
-  .etiqueta-de {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: #fde68a;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
   }
 
   .contenedor-svg {
@@ -232,21 +195,8 @@ arbolito_html = """
     color: #cbd5e1;
     line-height: 1.48;
     min-height: 58px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
-
-  .caja-certificado {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(148, 163, 184, 0.32);
-    border-radius: 12px;
-    padding: 8px 10px;
-    font-size: 11.5px;
-    color: #94a3b8;
-    margin-bottom: 14px;
-    text-align: left;
-  }
-
-  .caja-certificado strong { color: #e2e8f0; }
 
   .acciones-modal {
     display: flex;
@@ -287,15 +237,12 @@ arbolito_html = """
 <canvas id="lienzo-ceniza"></canvas>
 
 <div class="barra-inferior">
-  <div class="pista">Arrastra para girar • Toca el regalo</div>
-  <button class="btn-regalo" id="btn-abrir" onclick="abrirRegalo()">🎁 Abrir regalo de Arturo</button>
+  <div class="pista">Toca el regalo para abrirlo</div>
 </div>
 
 <!-- Modal de revelación -->
 <div class="overlay-modal" id="modal">
   <div class="tarjeta-carbon">
-    <div class="etiqueta-de" id="etiqueta-remitente">De: Arturo • Navidad 2026</div>
-
     <div class="contenedor-svg">
       <svg id="svg-carbon" class="carbon-animado" viewBox="0 0 180 150" width="160" height="135" xmlns="http://www.w3.org/2000/svg">
         <!-- Humo animado -->
@@ -338,11 +285,6 @@ arbolito_html = """
     <div class="titulo-broma">¡Te tocó carbón! 🪨</div>
     <p class="texto-broma" id="texto-broma"></p>
 
-    <div class="caja-certificado">
-      <strong>Dictamen del Polo Norte:</strong> <span id="dictamen">Conducta 2026 en revisión</span><br>
-      <strong>Peso aproximado:</strong> 450 g (100% artesanal)
-    </div>
-
     <div class="acciones-modal">
       <button class="btn-sec ceniza" onclick="soplarCeniza()">💨 Soplar ceniza</button>
       <button class="btn-sec" onclick="cerrarModal()">🎄 Ver arbolito</button>
@@ -362,13 +304,6 @@ arbolito_html = """
     "Alerta del Polo Norte: entre más soples la ceniza, menos probabilidades hay de que se convierta en un iPhone.",
     "Lo bueno: nunca te va a faltar lumbre para una carne asada. ¡Feliz Navidad!",
     "Santa intentó justificar tu expediente... y terminó poniendo un moño encima del carbón."
-  ];
-
-  const DICTAMENES = [
-    "Conducta 2026 en revisión",
-    "Nivel de travesuras detectado",
-    "Reclamaciones al 01-800-RENOS",
-    "Canjeable por un abrazo real"
   ];
 
   let idxFrase = 0;
@@ -457,11 +392,11 @@ arbolito_html = """
   const totalAgujas = 680;
   const verdes = ['#0b522c', '#0f6b3a', '#148347', '#199953', '#12703d'];
   for (let i = 0; i < totalAgujas; i++) {
-    const t = Math.pow(i / totalAgujas, 0.78); // Más puntos en la base ancha
+    const t = Math.pow(i / totalAgujas, 0.78);
     const nivel = (t * 4.6) % 1;
     const radioBase = 6 + t * 94;
     const radioCapa = radioBase * (0.64 + 0.42 * nivel);
-    const ang = i * 2.39996 + (Math.random() - 0.5) * 0.25; // Ángulo dorado
+    const ang = i * 2.39996 + (Math.random() - 0.5) * 0.25;
     const profundidadRelleno = 0.72 + Math.random() * 0.28;
     const rad = radioCapa * profundidadRelleno;
 
@@ -563,16 +498,15 @@ arbolito_html = """
   let velocidadY = 0.0085;
   let arrastrando = false;
   let ultimoX = 0, ultimoY = 0;
-  let downX = 0, downY = 0;
   let distanciaArrastre = 0;
-  let regaloPantalla = { x: 0, y: 0, r: 34 };
+  let regaloPantalla = { x: 0, y: 0, r: 40 };
   let tiempo = 0;
 
   canvas.addEventListener('pointerdown', (e) => {
     const rect = canvas.getBoundingClientRect();
     arrastrando = true;
-    ultimoX = downX = e.clientX - rect.left;
-    ultimoY = downY = e.clientY - rect.top;
+    ultimoX = e.clientX - rect.left;
+    ultimoY = e.clientY - rect.top;
     distanciaArrastre = 0;
   });
 
@@ -597,7 +531,7 @@ arbolito_html = """
     const rect = canvas.getBoundingClientRect();
     const ux = e.clientX - rect.left;
     const uy = e.clientY - rect.top;
-    if (distanciaArrastre < 10) {
+    if (distanciaArrastre < 12) {
       const distRegalo = Math.hypot(ux - regaloPantalla.x, uy - regaloPantalla.y);
       if (distRegalo <= regaloPantalla.r) {
         abrirRegalo();
@@ -629,7 +563,6 @@ arbolito_html = """
     const re = radioExt * pulso;
     const ri = re * 0.44;
 
-    // Halo dorado
     const grad = ctx.createRadialGradient(x, y, 2, x, y, re * 2.2);
     grad.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
     grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
@@ -666,7 +599,6 @@ arbolito_html = """
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Listón dorado vertical
     const a1 = lerp2D(pts[0], pts[1], 0.37);
     const a2 = lerp2D(pts[0], pts[1], 0.63);
     const b1 = lerp2D(pts[3], pts[2], 0.37);
@@ -680,7 +612,6 @@ arbolito_html = """
     ctx.fillStyle = '#fbbf24';
     ctx.fill();
 
-    // Listón cruzado en la tapa superior
     if (cara.esTapa) {
       const c1 = lerp2D(pts[0], pts[3], 0.37);
       const c2 = lerp2D(pts[0], pts[3], 0.63);
@@ -704,7 +635,6 @@ arbolito_html = """
     tiempo += 0.025;
     ctx.clearRect(0, 0, ancho, alto);
 
-    // Estrellas de fondo
     for (let i = 0; i < estrellasFondo.length; i++) {
       const s = estrellasFondo[i];
       const alfa = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tiempo * 1.4 + s.fase));
@@ -714,10 +644,8 @@ arbolito_html = """
       ctx.fill();
     }
 
-    // Rotación suave automática + inercia tras arrastrar
     if (!arrastrando) {
       anguloY += velocidadY;
-      // Regresa poco a poco hacia velocidad crucero agradable
       velocidadY += (0.0085 - velocidadY) * 0.04;
     }
 
@@ -729,7 +657,6 @@ arbolito_html = """
     const cx = ancho / 2;
     const cy = alto / 2 + 24;
 
-    // Resplandor ambiental suave bajo el pino
     const baseP = proyectar(0, 112, 0, cosY, sinY, cosX, sinX, fov, cx, cy);
     const gradBase = ctx.createRadialGradient(baseP.x, baseP.y, 10, baseP.x, baseP.y, 155 * baseP.escala);
     gradBase.addColorStop(0, 'rgba(226, 232, 240, 0.22)');
@@ -740,7 +667,6 @@ arbolito_html = """
     ctx.ellipse(baseP.x, baseP.y, 160 * baseP.escala, 44 * baseP.escala, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lista unificada para ordenar profundidades (Painter's Algorithm)
     const colaDibujo = [];
 
     for (let i = 0; i < elementosArbol.length; i++) {
@@ -749,10 +675,9 @@ arbolito_html = """
       colaDibujo.push({ ...e, sx: p.x, sy: p.y, sz: p.z, esc: p.escala });
     }
 
-    // Proyectar vértices de la caja de regalo 3D
     const vProj = verticesCubo.map(v => proyectar(v.x, v.y, v.z, cosY, sinY, cosX, sinX, fov, cx, cy));
     const giftCenter = proyectar(REGALO.cx, REGALO.cy, REGALO.cz, cosY, sinY, cosX, sinX, fov, cx, cy);
-    regaloPantalla = { x: giftCenter.x, y: giftCenter.y, r: Math.max(30, 32 * giftCenter.escala) };
+    regaloPantalla = { x: giftCenter.x, y: giftCenter.y, r: Math.max(38, 40 * giftCenter.escala) };
 
     for (let i = 0; i < carasCubo.length; i++) {
       const cara = carasCubo[i];
@@ -761,15 +686,12 @@ arbolito_html = """
       colaDibujo.push({ tipo: 'caraRegalo', pts, cara, sz: avgZ });
     }
 
-    // Moño superior sobre el regalo
     const bowP = proyectar(REGALO.cx, REGALO.cy - REGALO.h - 3, REGALO.cz, cosY, sinY, cosX, sinX, fov, cx, cy);
     colaDibujo.push({ tipo: 'mono', sx: bowP.x, sy: bowP.y, sz: bowP.z - 2, esc: bowP.escala });
 
-    // Estrella superior del árbol
     const starP = proyectar(0, -158, 0, cosY, sinY, cosX, sinX, fov, cx, cy);
     colaDibujo.push({ tipo: 'estrella', sx: starP.x, sy: starP.y, sz: starP.z - 5, esc: starP.escala });
 
-    // Ordenar del fondo hacia el frente
     colaDibujo.sort((a, b) => b.sz - a.sz);
 
     for (let i = 0; i < colaDibujo.length; i++) {
@@ -866,7 +788,6 @@ arbolito_html = """
       }
     }
 
-    // Etiqueta discreta flotando sobre el regalo cuando está al frente
     if (giftCenter.z < 18) {
       const floatY = Math.sin(tiempo * 3) * 3;
       const ly = giftCenter.y - 34 * giftCenter.escala + floatY;
@@ -885,7 +806,6 @@ arbolito_html = """
       ctx.fillText(texto, giftCenter.x, ly + 3);
     }
 
-    // Nieve cayendo suavemente por toda la pantalla
     for (let i = 0; i < coposNieve.length; i++) {
       const c = coposNieve[i];
       c.y += c.velY;
@@ -953,19 +873,11 @@ arbolito_html = """
   // =========================================================
   const modal = document.getElementById('modal');
   const txtBroma = document.getElementById('texto-broma');
-  const txtDictamen = document.getElementById('dictamen');
   const svgCarbon = document.getElementById('svg-carbon');
-
-  function actualizarLabels() {
-    document.getElementById('etiqueta-remitente').textContent = `De: ${REMITENTE} • Navidad 2026`;
-    document.getElementById('btn-abrir').textContent = `🎁 Abrir regalo de ${REMITENTE}`;
-  }
-  actualizarLabels();
 
   function abrirRegalo() {
     idxFrase = 0;
     txtBroma.textContent = FRASES_BROMA[0];
-    txtDictamen.textContent = DICTAMENES[0];
     modal.classList.add('visible');
     lanzarExplosionCeniza(ancho / 2, alto / 2, 42);
   }
@@ -973,7 +885,6 @@ arbolito_html = """
   function soplarCeniza() {
     idxFrase = (idxFrase + 1) % FRASES_BROMA.length;
     txtBroma.textContent = FRASES_BROMA[idxFrase];
-    txtDictamen.textContent = DICTAMENES[idxFrase];
     svgCarbon.classList.remove('sacudir');
     void svgCarbon.offsetWidth;
     svgCarbon.classList.add('sacudir');
