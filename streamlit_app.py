@@ -487,7 +487,7 @@ arbolito_html = """
           <button class="btn-sec ceniza" onclick="soplarCeniza()">💨 Soplar ceniza</button>
           <button class="btn-sec" onclick="cerrarModal()">🎄 Ver arbolito</button>
         </div>
-        <button class="btn-carta" onclick="voltearACarta()">💌 Leer cartita de Santa</button>
+        <button class="btn-carta" onclick="voltearACarta()">📬 Leer cartita de Santa</button>
       </div>
 
       <!-- Cara trasera: nota personal -->
