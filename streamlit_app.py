@@ -75,7 +75,7 @@ arbolito_html = """
 
   #lienzo-arbol:active { cursor: grabbing; }
 
-  /* Lienzo superior para ceniza/humo */
+  /* Lienzo superior para ceniza, humo y chispas */
   #lienzo-ceniza {
     position: fixed;
     inset: 0;
@@ -148,8 +148,8 @@ arbolito_html = """
   }
 
   .contenedor-svg {
-    width: 160px;
-    height: 135px;
+    width: 165px;
+    height: 138px;
     margin: 0 auto 8px;
     display: flex;
     justify-content: center;
@@ -244,7 +244,18 @@ arbolito_html = """
 <div class="overlay-modal" id="modal">
   <div class="tarjeta-carbon">
     <div class="contenedor-svg">
-      <svg id="svg-carbon" class="carbon-animado" viewBox="0 0 180 150" width="160" height="135" xmlns="http://www.w3.org/2000/svg">
+      <svg id="svg-carbon" class="carbon-animado" viewBox="0 0 180 150" width="165" height="138" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="grad-brasa" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#f97316" stop-opacity="0.72"/>
+            <stop offset="55%" stop-color="#dc2626" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Halo de calor cuando se sopla la ceniza -->
+        <ellipse id="halo-brasa" cx="90" cy="96" rx="68" ry="44" fill="url(#grad-brasa)" opacity="0"/>
+
         <!-- Humo animado -->
         <g fill="#94a3b8">
           <circle class="humo-svg h1" cx="72" cy="40" r="9"/>
@@ -265,13 +276,35 @@ arbolito_html = """
         <polygon points="96,76 118,86 138,112 104,126 104,112" fill="#12141a"/>
         <polygon points="118,86 124,58 144,82 138,112" fill="#2d323d"/>
 
+        <!-- Reflejo de brasa en facetas inferiores -->
+        <polygon id="brasa-faceta" points="62,84 96,76 104,112 68,125 48,108" fill="#ea580c" opacity="0"/>
+        <polygon id="brasa-faceta-2" points="96,76 118,86 138,112 104,126 104,112" fill="#dc2626" opacity="0"/>
+
         <!-- Destellos/brillo mineral sutil -->
         <polyline points="56,64 87,51 94,74" fill="none" stroke="#64748b" stroke-width="1.5" opacity="0.65"/>
         <line x1="98" y1="77" x2="115" y2="85" stroke="#475569" stroke-width="1.3" opacity="0.5"/>
-        <!-- Pequeña grieta tibia -->
-        <polyline points="78,94 86,102 82,112" fill="none" stroke="#f97316" stroke-width="1.4" opacity="0.65"/>
 
-        <!-- Moño rojo puesto encima con flojera para más risa -->
+        <!-- Grietas que se encienden como brasa real -->
+        <g id="brasa-glow" fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+          <polyline points="78,94 86,102 82,114 91,120"/>
+          <polyline points="86,102 102,99 114,108"/>
+          <polyline points="68,100 61,109 64,116"/>
+          <polyline points="102,99 107,89"/>
+        </g>
+        <g id="brasa-mid" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">
+          <polyline points="78,94 86,102 82,114 91,120"/>
+          <polyline points="86,102 102,99 114,108"/>
+          <polyline points="68,100 61,109 64,116"/>
+          <polyline points="102,99 107,89"/>
+        </g>
+        <g id="brasa-core" fill="none" stroke="#fef08a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+          <polyline points="78,94 86,102 82,114 91,120"/>
+          <polyline points="86,102 102,99 114,108"/>
+          <polyline points="68,100 61,109 64,116"/>
+          <polyline points="102,99 107,89"/>
+        </g>
+
+        <!-- Moño rojo puesto encima -->
         <g transform="translate(88, 52) rotate(-8)">
           <path d="M0,0 C-14,-18 -30,-8 -20,4 C-14,10 -4,6 0,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
           <path d="M0,0 C14,-18 30,-8 20,4 C14,10 4,6 0,0 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
@@ -303,7 +336,194 @@ arbolito_html = """
   const MENSAJE_BROMA = "¡Feliz Navidad, Ingrid! Santa revisó tu historial de todo el 2026 y dijo que con este carbón ya saliste bien librada. Igual se te quiere mucho, ¡pásala increíble!";
 
   // =========================================================
-  // 1. CONFIGURACIÓN DE LIENZOS Y DPR
+  // 1. AUDIO NATIVO SINTETIZADO (WEB AUDIO API, SIN MP3)
+  // =========================================================
+  let audioCtx = null;
+
+  function obtenerAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function crearRuido(ac, duracion) {
+    const bufferSize = Math.floor(ac.sampleRate * duracion);
+    const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    return src;
+  }
+
+  function reproducirGolpeRegalo(nivel) {
+    const ac = obtenerAudio();
+    if (!ac) return;
+    try {
+      const t = ac.currentTime;
+      const golpes = nivel === 2 ? [0, 0.11] : [0];
+      golpes.forEach((offset, idx) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        const freqIni = (nivel === 2 ? 175 : 148) + idx * 18;
+        osc.frequency.setValueAtTime(freqIni, t + offset);
+        osc.frequency.exponentialRampToValueAtTime(50, t + offset + 0.12);
+        gain.gain.setValueAtTime(0.001, t + offset);
+        gain.gain.linearRampToValueAtTime(nivel === 2 ? 0.24 : 0.18, t + offset + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.13);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t + offset);
+        osc.stop(t + offset + 0.14);
+      });
+
+      // Ligero sonido de algo pesado rodando adentro
+      const ruido = crearRuido(ac, 0.16);
+      const filtro = ac.createBiquadFilter();
+      filtro.type = 'bandpass';
+      filtro.frequency.setValueAtTime(420, t);
+      filtro.Q.setValueAtTime(1.5, t);
+      const gRuido = ac.createGain();
+      gRuido.gain.setValueAtTime(0.06, t);
+      gRuido.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      ruido.connect(filtro);
+      filtro.connect(gRuido);
+      gRuido.connect(ac.destination);
+      ruido.start(t);
+    } catch (e) {}
+  }
+
+  function reproducirRevelacionCarbon() {
+    const ac = obtenerAudio();
+    if (!ac) return;
+    try {
+      const t = ac.currentTime;
+
+      // Pop de la tapa + soplido de humo
+      const pop = ac.createOscillator();
+      const popGain = ac.createGain();
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(220, t);
+      pop.frequency.exponentialRampToValueAtTime(520, t + 0.09);
+      popGain.gain.setValueAtTime(0.18, t);
+      popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      pop.connect(popGain);
+      popGain.connect(ac.destination);
+      pop.start(t);
+      pop.stop(t + 0.13);
+
+      const poof = crearRuido(ac, 0.32);
+      const fPoof = ac.createBiquadFilter();
+      fPoof.type = 'lowpass';
+      fPoof.frequency.setValueAtTime(1400, t);
+      fPoof.frequency.exponentialRampToValueAtTime(280, t + 0.32);
+      const gPoof = ac.createGain();
+      gPoof.gain.setValueAtTime(0.14, t);
+      gPoof.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      poof.connect(fPoof);
+      fPoof.connect(gPoof);
+      gPoof.connect(ac.destination);
+      poof.start(t);
+
+      // Discreto "womp-womp" de broma
+      const notas = [
+        { ini: 0.24, dur: 0.22, f1: 262, f2: 247 },
+        { ini: 0.48, dur: 0.42, f1: 233, f2: 192 }
+      ];
+      notas.forEach(n => {
+        const osc = ac.createOscillator();
+        const filt = ac.createBiquadFilter();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(n.f1, t + n.ini);
+        osc.frequency.linearRampToValueAtTime(n.f2, t + n.ini + n.dur);
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(680, t + n.ini);
+        filt.frequency.linearRampToValueAtTime(360, t + n.ini + n.dur);
+        gain.gain.setValueAtTime(0.001, t + n.ini);
+        gain.gain.linearRampToValueAtTime(0.075, t + n.ini + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + n.ini + n.dur);
+        osc.connect(filt);
+        filt.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t + n.ini);
+        osc.stop(t + n.ini + n.dur + 0.02);
+      });
+    } catch (e) {}
+  }
+
+  function reproducirSoplido(calor) {
+    const ac = obtenerAudio();
+    if (!ac) return;
+    try {
+      const t = ac.currentTime;
+      const ruido = crearRuido(ac, 0.36);
+      const filtro = ac.createBiquadFilter();
+      filtro.type = 'bandpass';
+      filtro.frequency.setValueAtTime(650 + calor * 450, t);
+      filtro.frequency.exponentialRampToValueAtTime(320, t + 0.36);
+      filtro.Q.setValueAtTime(1.1, t);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.16, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      ruido.connect(filtro);
+      filtro.connect(gain);
+      gain.connect(ac.destination);
+      ruido.start(t);
+
+      // Pequeño chisporroteo cuando la brasa ya está encendida
+      if (calor > 0.3) {
+        const chispas = crearRuido(ac, 0.14);
+        const fAlta = ac.createBiquadFilter();
+        fAlta.type = 'highpass';
+        fAlta.frequency.setValueAtTime(3200, t + 0.06);
+        const gAlta = ac.createGain();
+        gAlta.gain.setValueAtTime(0.05 * calor, t + 0.06);
+        gAlta.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        chispas.connect(fAlta);
+        fAlta.connect(gAlta);
+        gAlta.connect(ac.destination);
+        chispas.start(t + 0.06);
+      }
+    } catch (e) {}
+  }
+
+  function reproducirChimeEstrella() {
+    const ac = obtenerAudio();
+    if (!ac) return;
+    try {
+      const t = ac.currentTime;
+      [1046.5, 1318.5, 1568].forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t + i * 0.06);
+        gain.gain.setValueAtTime(0.001, t + i * 0.06);
+        gain.gain.linearRampToValueAtTime(0.055, t + i * 0.06 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.55);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t + i * 0.06);
+        osc.stop(t + i * 0.06 + 0.58);
+      });
+    } catch (e) {}
+  }
+
+  // =========================================================
+  // 2. CONFIGURACIÓN DE LIENZOS Y DPR
   // =========================================================
   const canvas = document.getElementById('lienzo-arbol');
   const ctx = canvas.getContext('2d');
@@ -327,11 +547,13 @@ arbolito_html = """
   ajustarTamano();
 
   // =========================================================
-  // 2. GEOMETRÍA 3D DEL ARBOLITO, TRONCO, NIEVE Y REGALO
+  // 3. GEOMETRÍA 3D DEL ARBOLITO, TRONCO, NIEVE Y REGALO
   // =========================================================
   const elementosArbol = [];
   const estrellasFondo = [];
   const coposNieve = [];
+  const estrellasFugaces = [];
+  const humoCaja = [];
 
   for (let i = 0; i < 45; i++) {
     estrellasFondo.push({
@@ -342,13 +564,14 @@ arbolito_html = """
     });
   }
 
-  for (let i = 0; i < 55; i++) {
+  for (let i = 0; i < 60; i++) {
     coposNieve.push({
       x: Math.random(),
       y: Math.random(),
       r: Math.random() * 2.2 + 0.8,
       velY: Math.random() * 0.0011 + 0.0004,
-      vaiven: Math.random() * Math.PI * 2
+      vaiven: Math.random() * Math.PI * 2,
+      factorViento: 0.6 + Math.random() * 0.9
     });
   }
 
@@ -465,37 +688,55 @@ arbolito_html = """
 
   // Definición de la caja de regalo 3D debajo del árbol
   const REGALO = { cx: 48, cy: 93, cz: 46, h: 19 };
-  const verticesCubo = [
+  const TAPA_DESTINO = { cx: 76, cy: 106, cz: -16, rx: 0.08, ry: 1.65, rz: 0.14 };
+
+  const verticesLocalesCubo = [
     [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
     [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1]
-  ].map(([vx, vy, vz]) => ({
-    x: REGALO.cx + vx * REGALO.h,
-    y: REGALO.cy + vy * REGALO.h,
-    z: REGALO.cz + vz * REGALO.h
-  }));
+  ];
 
   const carasCubo = [
-    { idx: [0, 1, 2, 3], color: '#b91c1c', esTapa: false },
-    { idx: [4, 5, 6, 7], color: '#dc2626', esTapa: false },
-    { idx: [0, 4, 7, 3], color: '#991b1b', esTapa: false },
-    { idx: [1, 5, 6, 2], color: '#ef4444', esTapa: false },
-    { idx: [3, 2, 6, 7], color: '#7f1d1d', esTapa: false },
-    { idx: [0, 1, 5, 4], color: '#ef4444', esTapa: true }
+    { idx: [0, 1, 2, 3], color: '#b91c1c', interior: '#151922', normal: [0, 0, -1], esTapa: false },
+    { idx: [4, 5, 6, 7], color: '#dc2626', interior: '#1c212c', normal: [0, 0,  1], esTapa: false },
+    { idx: [0, 4, 7, 3], color: '#991b1b', interior: '#12161e', normal: [-1, 0, 0], esTapa: false },
+    { idx: [1, 5, 6, 2], color: '#ef4444', interior: '#202633', normal: [ 1, 0, 0], esTapa: false },
+    { idx: [3, 2, 6, 7], color: '#7f1d1d', interior: '#0d1016', normal: [0,  1, 0], esTapa: false, esBase: true },
+    { idx: [0, 1, 5, 4], color: '#ef4444', interior: '#181c26', normal: [0, -1, 0], esTapa: true }
+  ];
+
+  // Trocitos de carbón que se alcanzan a ver adentro cuando la caja queda abierta
+  const carbonesCaja = [
+    { ox: -5, oy: 6, oz: -3, r: 6.5, c: '#1f242e' },
+    { ox: 6,  oy: 8, oz: 4,  r: 5.5, c: '#292f3b' },
+    { ox: -1, oy: 3, oz: 2,  r: 7.2, c: '#161a22' },
+    { ox: 5,  oy: 10, oz: -6, r: 5.0, c: '#1b1f29' }
   ];
 
   // =========================================================
-  // 3. CONTROL DE ROTACIÓN Y CLIC EN EL REGALO
+  // 4. ESTADO DE INTERACCIÓN, SUSPENSO Y EFECTOS
   // =========================================================
   let anguloY = -0.35;
   let inclinacionX = 0.22;
   let velocidadY = 0.0085;
+  let vientoNieve = 0;
   let arrastrando = false;
   let ultimoX = 0, ultimoY = 0;
   let distanciaArrastre = 0;
   let regaloPantalla = { x: 0, y: 0, r: 44 };
+  let estrellaPantalla = { x: 0, y: 0, r: 30 };
   let tiempo = 0;
 
+  // Estados de la broma y extras
+  let estadoRegalo = 'cerrado'; // 'cerrado' | 'abriendo' | 'abierto'
+  let toquesRegalo = 0;
+  let shakeTiempo = 0;
+  let shakeIntensidad = 0;
+  let progresoApertura = 0;
+  let pulsoEstrellaExtra = 0;
+  let calorBrasa = 0;
+
   canvas.addEventListener('pointerdown', (e) => {
+    obtenerAudio();
     const rect = canvas.getBoundingClientRect();
     arrastrando = true;
     ultimoX = e.clientX - rect.left;
@@ -513,7 +754,7 @@ arbolito_html = """
     distanciaArrastre += Math.hypot(dx, dy);
 
     anguloY += dx * 0.012;
-    velocidadY = dx * 0.006;
+    velocidadY = dx * 0.007;
     inclinacionX = Math.max(-0.02, Math.min(0.48, inclinacionX + dy * 0.004));
     ultimoX = mx;
     ultimoY = my;
@@ -525,9 +766,12 @@ arbolito_html = """
     const ux = e.clientX - rect.left;
     const uy = e.clientY - rect.top;
     if (distanciaArrastre < 12) {
+      const distEstrella = Math.hypot(ux - estrellaPantalla.x, uy - estrellaPantalla.y);
       const distRegalo = Math.hypot(ux - regaloPantalla.x, uy - regaloPantalla.y);
-      if (distRegalo <= regaloPantalla.r) {
-        abrirRegalo();
+      if (distEstrella <= estrellaPantalla.r) {
+        lanzarEstrellaFugaz();
+      } else if (distRegalo <= regaloPantalla.r) {
+        manejarToqueRegalo();
       }
     }
     arrastrando = false;
@@ -536,7 +780,7 @@ arbolito_html = """
   window.addEventListener('pointerup', () => { arrastrando = false; });
 
   // =========================================================
-  // 4. FUNCIONES DE PROYECCIÓN Y DIBUJO
+  // 5. FUNCIONES DE PROYECCIÓN Y DIBUJO
   // =========================================================
   function proyectar(x, y, z, cosY, sinY, cosX, sinX, fov, cx, cy) {
     const x1 = x * cosY - z * sinY;
@@ -547,21 +791,41 @@ arbolito_html = """
     return { x: cx + x1 * escala, y: cy + y2 * escala, z: z2, escala };
   }
 
+  function rotarCamara(x, y, z, cosY, sinY, cosX, sinX) {
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+    const y2 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+    return { x: x1, y: y2, z: z2 };
+  }
+
+  function rotarLocal(x, y, z, rx, ry, rz) {
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+    const x1 = x * cz - y * sz;
+    const y1 = x * sz + y * cz;
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const y2 = y1 * cx - z * sx;
+    const z2 = y1 * sx + z * cx;
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    return { x: x1 * cy + z2 * sy, y: y2, z: -x1 * sy + z2 * cy };
+  }
+
   function lerp2D(a, b, t) {
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   }
 
   function dibujarEstrella(x, y, radioExt) {
-    const pulso = 1 + Math.sin(tiempo * 3.5) * 0.08;
+    const extra = pulsoEstrellaExtra * 0.45;
+    const pulso = 1 + Math.sin(tiempo * 3.5) * 0.08 + extra;
     const re = radioExt * pulso;
     const ri = re * 0.44;
 
-    const grad = ctx.createRadialGradient(x, y, 2, x, y, re * 2.2);
-    grad.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+    const grad = ctx.createRadialGradient(x, y, 2, x, y, re * (2.2 + extra * 1.8));
+    grad.addColorStop(0, `rgba(254, 240, 138, ${Math.min(1, 0.75 + pulsoEstrellaExtra * 0.25)})`);
     grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(x, y, re * 2.2, 0, Math.PI * 2);
+    ctx.arc(x, y, re * (2.2 + extra * 1.8), 0, Math.PI * 2);
     ctx.fill();
 
     ctx.beginPath();
@@ -574,23 +838,25 @@ arbolito_html = """
       else ctx.lineTo(px, py);
     }
     ctx.closePath();
-    ctx.fillStyle = '#fef08a';
+    ctx.fillStyle = pulsoEstrellaExtra > 0.2 ? '#ffffff' : '#fef08a';
     ctx.fill();
     ctx.strokeStyle = '#f59e0b';
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
 
-  function dibujarCaraRegalo(pts, cara) {
+  function dibujarCaraRegalo(pts, color, conListon, esTapa) {
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.closePath();
-    ctx.fillStyle = cara.color;
+    ctx.fillStyle = color;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
     ctx.lineWidth = 1;
     ctx.stroke();
+
+    if (!conListon) return;
 
     const a1 = lerp2D(pts[0], pts[1], 0.37);
     const a2 = lerp2D(pts[0], pts[1], 0.63);
@@ -605,7 +871,7 @@ arbolito_html = """
     ctx.fillStyle = '#fbbf24';
     ctx.fill();
 
-    if (cara.esTapa) {
+    if (esTapa) {
       const c1 = lerp2D(pts[0], pts[3], 0.37);
       const c2 = lerp2D(pts[0], pts[3], 0.63);
       const d1 = lerp2D(pts[1], pts[2], 0.37);
@@ -621,13 +887,50 @@ arbolito_html = """
     }
   }
 
+  function lanzarEstrellaFugaz() {
+    pulsoEstrellaExtra = 1.0;
+    reproducirChimeEstrella();
+    const irDerecha = Math.random() > 0.5;
+    estrellasFugaces.push({
+      x: irDerecha ? -35 : ancho + 35,
+      y: alto * (0.09 + Math.random() * 0.22),
+      vx: (irDerecha ? 1 : -1) * (10.5 + Math.random() * 3.5),
+      vy: 2.6 + Math.random() * 1.6,
+      largo: 95 + Math.random() * 45,
+      vida: 1,
+      dec: 0.017
+    });
+
+    // Chispitas doradas alrededor de la estrella del pino
+    for (let i = 0; i < 16; i++) {
+      const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.2;
+      const vel = 1.8 + Math.random() * 2.8;
+      particulasCeniza.push({
+        x: estrellaPantalla.x,
+        y: estrellaPantalla.y,
+        vx: Math.cos(ang) * vel,
+        vy: Math.sin(ang) * vel,
+        r: 1.8 + Math.random() * 1.8,
+        alfa: 1,
+        dec: 0.032,
+        color: i % 2 === 0 ? '#fef08a' : '#ffffff',
+        esBrasa: true
+      });
+    }
+  }
+
   // =========================================================
-  // 5. BUCLE PRINCIPAL DE RENDERIZADO (60 FPS)
+  // 6. BUCLE PRINCIPAL DE RENDERIZADO (60 FPS)
   // =========================================================
   function animarEscena() {
     tiempo += 0.025;
     ctx.clearRect(0, 0, ancho, alto);
 
+    if (pulsoEstrellaExtra > 0) {
+      pulsoEstrellaExtra = Math.max(0, pulsoEstrellaExtra - 0.035);
+    }
+
+    // Estrellas de fondo
     for (let i = 0; i < estrellasFondo.length; i++) {
       const s = estrellasFondo[i];
       const alfa = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tiempo * 1.4 + s.fase));
@@ -637,9 +940,67 @@ arbolito_html = """
       ctx.fill();
     }
 
+    // Estrellas fugaces detrás del arbolito
+    for (let i = estrellasFugaces.length - 1; i >= 0; i--) {
+      const ef = estrellasFugaces[i];
+      ef.x += ef.vx;
+      ef.y += ef.vy;
+      ef.vida -= ef.dec;
+      if (ef.vida <= 0) {
+        estrellasFugaces.splice(i, 1);
+        continue;
+      }
+      const mag = Math.hypot(ef.vx, ef.vy);
+      const tx = ef.x - (ef.vx / mag) * ef.largo;
+      const ty = ef.y - (ef.vy / mag) * ef.largo;
+      const grad = ctx.createLinearGradient(ef.x, ef.y, tx, ty);
+      grad.addColorStop(0, `rgba(255, 253, 230, ${ef.vida})`);
+      grad.addColorStop(0.35, `rgba(253, 224, 71, ${ef.vida * 0.55})`);
+      grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ef.x, ef.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${ef.vida})`;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotación suave automática + inercia tras arrastrar
     if (!arrastrando) {
       anguloY += velocidadY;
       velocidadY += (0.0085 - velocidadY) * 0.04;
+    }
+
+    // Viento suave de la nieve acoplado a la velocidad de giro (bola de nieve)
+    const objetivoViento = Math.max(-0.016, Math.min(0.016, (velocidadY - 0.0085) * 0.14));
+    vientoNieve += (objetivoViento - vientoNieve) * 0.12;
+
+    // Actualización de sacudida del regalo
+    let shiftX = 0, liftBox = 0, tiltZ = 0, lidHop = 0;
+    if (shakeTiempo > 0) {
+      shakeTiempo = Math.max(0, shakeTiempo - 0.016);
+      const tNorm = shakeTiempo / 0.45;
+      const osc = Math.sin(tiempo * 52) * shakeIntensidad * tNorm;
+      liftBox = Math.abs(Math.sin(tiempo * 26)) * shakeIntensidad * 5.8 * tNorm;
+      shiftX = osc * 4.4;
+      tiltZ = osc * 0.12;
+      if (toquesRegalo === 2 && estadoRegalo === 'cerrado') {
+        lidHop = liftBox * 1.15;
+      }
+    }
+
+    // Animación de apertura de la tapa
+    if (estadoRegalo === 'abriendo') {
+      progresoApertura = Math.min(1, progresoApertura + 0.042);
+      if (progresoApertura >= 1) {
+        estadoRegalo = 'abierto';
+      }
     }
 
     const cosY = Math.cos(anguloY);
@@ -668,23 +1029,150 @@ arbolito_html = """
       colaDibujo.push({ ...e, sx: p.x, sy: p.y, sz: p.z, esc: p.escala });
     }
 
-    const vProj = verticesCubo.map(v => proyectar(v.x, v.y, v.z, cosY, sinY, cosX, sinX, fov, cx, cy));
-    const giftCenter = proyectar(REGALO.cx, REGALO.cy, REGALO.cz, cosY, sinY, cosX, sinX, fov, cx, cy);
-    regaloPantalla = { x: giftCenter.x, y: giftCenter.y, r: Math.max(40, 40 * giftCenter.escala) };
+    // Construir vértices de la caja con la sacudida pivotando sobre la nieve (y = 112)
+    const vBoxWorld = verticesLocalesCubo.map(([vx, vy, vz]) => {
+      const lx = vx * REGALO.h;
+      const ly = REGALO.cy + vy * REGALO.h - 112;
+      const lz = vz * REGALO.h;
+      const cT = Math.cos(tiltZ), sT = Math.sin(tiltZ);
+      const rx = lx * cT - ly * sT;
+      const ry = lx * sT + ly * cT;
+      return {
+        x: REGALO.cx + rx + shiftX,
+        y: 112 + ry - liftBox,
+        z: REGALO.cz + lz
+      };
+    });
 
+    const vBoxProj = vBoxWorld.map(v => proyectar(v.x, v.y, v.z, cosY, sinY, cosX, sinX, fov, cx, cy));
+    const giftCenter = proyectar(REGALO.cx + shiftX, REGALO.cy - liftBox, REGALO.cz, cosY, sinY, cosX, sinX, fov, cx, cy);
+    regaloPantalla = { x: giftCenter.x, y: giftCenter.y, r: Math.max(44, 44 * giftCenter.escala) };
+
+    const mostrarTapaSeparada = (estadoRegalo !== 'cerrado') || (toquesRegalo === 2 && shakeTiempo > 0.02);
+
+    // Caras de la caja (cuando se abre usa back-face culling para ver el interior oscuro real)
     for (let i = 0; i < carasCubo.length; i++) {
       const cara = carasCubo[i];
-      const pts = cara.idx.map(idx => vProj[idx]);
+      if (mostrarTapaSeparada && cara.esTapa) continue;
+
+      const pts = cara.idx.map(idx => vBoxProj[idx]);
       const avgZ = (pts[0].z + pts[1].z + pts[2].z + pts[3].z) / 4;
-      colaDibujo.push({ tipo: 'caraRegalo', pts, cara, sz: avgZ });
+
+      if (!mostrarTapaSeparada) {
+        colaDibujo.push({ tipo: 'caraRegalo', pts, color: cara.color, conListon: !cara.esBase, esTapa: cara.esTapa, sz: avgZ });
+      } else {
+        const wpts = cara.idx.map(idx => vBoxWorld[idx]);
+        const fcx = (wpts[0].x + wpts[1].x + wpts[2].x + wpts[3].x) / 4;
+        const fcy = (wpts[0].y + wpts[1].y + wpts[2].y + wpts[3].y) / 4;
+        const fcz = (wpts[0].z + wpts[1].z + wpts[2].z + wpts[3].z) / 4;
+        const fRot = rotarCamara(fcx, fcy, fcz, cosY, sinY, cosX, sinX);
+        const nRot = rotarCamara(cara.normal[0], cara.normal[1], cara.normal[2], cosY, sinY, cosX, sinX);
+        const camDot = nRot.x * (-fRot.x) + nRot.y * (-fRot.y) + nRot.z * (-(fov + 230) - fRot.z);
+
+        if (cara.esBase) {
+          colaDibujo.push({ tipo: 'caraRegalo', pts, color: cara.interior, conListon: false, esTapa: false, sz: avgZ + 1.5 });
+        } else if (camDot > 0) {
+          colaDibujo.push({ tipo: 'caraRegalo', pts, color: cara.color, conListon: true, esTapa: false, sz: avgZ - 0.6 });
+        } else {
+          colaDibujo.push({ tipo: 'caraRegalo', pts, color: cara.interior, conListon: false, esTapa: false, sz: avgZ + 0.8 });
+        }
+      }
     }
 
-    const bowP = proyectar(REGALO.cx, REGALO.cy - REGALO.h - 3, REGALO.cz, cosY, sinY, cosX, sinX, fov, cx, cy);
-    colaDibujo.push({ tipo: 'mono', sx: bowP.x, sy: bowP.y, sz: bowP.z - 2, esc: bowP.escala });
+    // Carbón visible dentro de la caja cuando está abierta
+    if (estadoRegalo !== 'cerrado') {
+      carbonesCaja.forEach(c => {
+        const cp = proyectar(REGALO.cx + c.ox, REGALO.cy + c.oy, REGALO.cz + c.oz, cosY, sinY, cosX, sinX, fov, cx, cy);
+        colaDibujo.push({ tipo: 'carbonCaja', sx: cp.x, sy: cp.y, r: c.r * cp.escala, color: c.c, sz: giftCenter.z });
+      });
+    }
 
+    // Tapa separada (saltando en toque 2, volando al abrir o descansando en la nieve)
+    if (mostrarTapaSeparada) {
+      let lcx, lcy, lcz, lrx, lry, lrz;
+      if (estadoRegalo === 'cerrado') {
+        lcx = REGALO.cx + shiftX;
+        lcy = REGALO.cy - REGALO.h - liftBox - lidHop;
+        lcz = REGALO.cz;
+        lrx = 0.04;
+        lry = 0;
+        lrz = tiltZ * 1.3;
+      } else {
+        const e = 1 - Math.pow(1 - progresoApertura, 3);
+        const arc = Math.sin(progresoApertura * Math.PI) * 58;
+        lcx = REGALO.cx + (TAPA_DESTINO.cx - REGALO.cx) * e;
+        lcy = (REGALO.cy - REGALO.h) + (TAPA_DESTINO.cy - (REGALO.cy - REGALO.h)) * e - arc;
+        lcz = REGALO.cz + (TAPA_DESTINO.cz - REGALO.cz) * e;
+        lrx = TAPA_DESTINO.rx * e;
+        lry = TAPA_DESTINO.ry * e;
+        lrz = Math.sin(progresoApertura * Math.PI) * 0.55 + TAPA_DESTINO.rz * e;
+      }
+
+      const lh = 20.5, lg = 3.2;
+      const vLidProj = verticesLocalesCubo.map(([vx, vy, vz]) => {
+        const r = rotarLocal(vx * lh, vy * lg, vz * lh, lrx, lry, lrz);
+        return proyectar(lcx + r.x, lcy + r.y, lcz + r.z, cosY, sinY, cosX, sinX, fov, cx, cy);
+      });
+
+      for (let i = 0; i < carasCubo.length; i++) {
+        const cara = carasCubo[i];
+        const pts = cara.idx.map(idx => vLidProj[idx]);
+        const avgZ = (pts[0].z + pts[1].z + pts[2].z + pts[3].z) / 4;
+        const col = cara.esBase ? '#1c212c' : cara.color;
+        colaDibujo.push({ tipo: 'caraRegalo', pts, color: col, conListon: !cara.esBase, esTapa: cara.esTapa, sz: avgZ });
+      }
+
+      const bowLocal = rotarLocal(0, -lg - 2.6, 0, lrx, lry, lrz);
+      const bowP = proyectar(lcx + bowLocal.x, lcy + bowLocal.y, lcz + bowLocal.z, cosY, sinY, cosX, sinX, fov, cx, cy);
+      colaDibujo.push({ tipo: 'mono', sx: bowP.x, sy: bowP.y, sz: bowP.z - 2, esc: bowP.escala });
+    } else {
+      // Moño pegado a la caja cerrada
+      const bowLocal = {
+        x: REGALO.cx + shiftX + Math.sin(tiltZ) * (REGALO.h + 22),
+        y: 112 - liftBox - Math.cos(tiltZ) * (REGALO.h + 22),
+        z: REGALO.cz
+      };
+      const bowP = proyectar(bowLocal.x, bowLocal.y, bowLocal.z, cosY, sinY, cosX, sinX, fov, cx, cy);
+      colaDibujo.push({ tipo: 'mono', sx: bowP.x, sy: bowP.y, sz: bowP.z - 2, esc: bowP.escala });
+    }
+
+    // Hilito continuo de humo saliendo de la caja ya abierta
+    if (estadoRegalo === 'abierto' && Math.random() < 0.095 && humoCaja.length < 36) {
+      humoCaja.push({
+        x: REGALO.cx + (Math.random() - 0.5) * 10,
+        y: REGALO.cy - REGALO.h + 4,
+        z: REGALO.cz + (Math.random() - 0.5) * 10,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: 0.42 + Math.random() * 0.35,
+        vz: (Math.random() - 0.5) * 0.22,
+        r: 3.4 + Math.random() * 2.4,
+        alfa: 0.36,
+        dec: 0.0042,
+        fase: Math.random() * Math.PI * 2
+      });
+    }
+
+    for (let i = humoCaja.length - 1; i >= 0; i--) {
+      const h = humoCaja[i];
+      h.x += h.vx + Math.sin(tiempo * 2.2 + h.fase) * 0.14;
+      h.y -= h.vy;
+      h.z += h.vz;
+      h.r += 0.09;
+      h.alfa -= h.dec;
+      if (h.alfa <= 0) {
+        humoCaja.splice(i, 1);
+        continue;
+      }
+      const hp = proyectar(h.x, h.y, h.z, cosY, sinY, cosX, sinX, fov, cx, cy);
+      colaDibujo.push({ tipo: 'humoCaja', sx: hp.x, sy: hp.y, r: h.r * hp.escala, alfa: h.alfa, sz: hp.z - 1 });
+    }
+
+    // Estrella superior del árbol
     const starP = proyectar(0, -158, 0, cosY, sinY, cosX, sinX, fov, cx, cy);
+    estrellaPantalla = { x: starP.x, y: starP.y, r: Math.max(28, 28 * starP.escala) };
     colaDibujo.push({ tipo: 'estrella', sx: starP.x, sy: starP.y, sz: starP.z - 5, esc: starP.escala });
 
+    // Ordenar de atrás hacia adelante
     colaDibujo.sort((a, b) => b.sz - a.sz);
 
     for (let i = 0; i < colaDibujo.length; i++) {
@@ -752,7 +1240,21 @@ arbolito_html = """
         }
 
         case 'caraRegalo':
-          dibujarCaraRegalo(item.pts, item.cara);
+          dibujarCaraRegalo(item.pts, item.color, item.conListon, item.esTapa);
+          break;
+
+        case 'carbonCaja':
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, Math.max(2, item.r), 0, Math.PI * 2);
+          ctx.fill();
+          break;
+
+        case 'humoCaja':
+          ctx.fillStyle = `rgba(148, 163, 184, ${item.alfa})`;
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, Math.max(1.5, item.r), 0, Math.PI * 2);
+          ctx.fill();
           break;
 
         case 'mono': {
@@ -781,9 +1283,9 @@ arbolito_html = """
       }
     }
 
-    if (giftCenter.z < 18) {
+    if (giftCenter.z < 18 && estadoRegalo === 'cerrado') {
       const floatY = Math.sin(tiempo * 3) * 3;
-      const ly = giftCenter.y - 36 * giftCenter.escala + floatY;
+      const ly = giftCenter.y - 36 * giftCenter.escala + floatY - lidHop * giftCenter.escala;
       ctx.font = 'bold 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -799,15 +1301,33 @@ arbolito_html = """
       ctx.fillText(texto, giftCenter.x, ly + 3);
     }
 
+    // Nieve con inclinación reactiva al giro (efecto bola de nieve)
+    const intensidadViento = Math.abs(vientoNieve);
     for (let i = 0; i < coposNieve.length; i++) {
       const c = coposNieve[i];
-      c.y += c.velY;
-      c.x += Math.sin(tiempo * 0.7 + c.vaiven) * 0.0005;
+      c.y += c.velY + intensidadViento * 0.08;
+      c.x += Math.sin(tiempo * 0.7 + c.vaiven) * 0.0005 + vientoNieve * c.factorViento;
       if (c.y > 1.02) { c.y = -0.02; c.x = Math.random(); }
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.6)';
-      ctx.beginPath();
-      ctx.arc(c.x * ancho, c.y * alto, c.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (c.x > 1.03) c.x = -0.03;
+      if (c.x < -0.03) c.x = 1.03;
+
+      const px = c.x * ancho;
+      const py = c.y * alto;
+      if (intensidadViento > 0.0022) {
+        const dx = vientoNieve * c.factorViento * ancho * 1.4;
+        ctx.strokeStyle = 'rgba(241, 245, 249, 0.62)';
+        ctx.lineWidth = c.r * 0.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - dx, py - 2);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.6)';
+        ctx.beginPath();
+        ctx.arc(px, py, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     requestAnimationFrame(animarEscena);
@@ -815,34 +1335,90 @@ arbolito_html = """
   animarEscena();
 
   // =========================================================
-  // 6. SISTEMA DE CENIZA, HUMO Y CHISPAS (EFECTO BROMA)
+  // 7. SISTEMA DE CENIZA, HUMO, CHISPAS Y BRASA VIVA
   // =========================================================
   let particulasCeniza = [];
+  const haloBrasa = document.getElementById('halo-brasa');
+  const brasaGlow = document.getElementById('brasa-glow');
+  const brasaMid = document.getElementById('brasa-mid');
+  const brasaCore = document.getElementById('brasa-core');
+  const brasaFaceta = document.getElementById('brasa-faceta');
+  const brasaFaceta2 = document.getElementById('brasa-faceta-2');
 
-  function lanzarExplosionCeniza(x, y, cantidad) {
+  function actualizarBrasaVisual() {
+    const parpadeo = 0.88 + 0.12 * Math.sin(tiempo * 9.5) * Math.cos(tiempo * 4.8);
+    const h = Math.min(1, calorBrasa * parpadeo);
+    haloBrasa.setAttribute('opacity', (h * 0.92).toFixed(3));
+    brasaGlow.setAttribute('opacity', (h * 0.85).toFixed(3));
+    brasaMid.setAttribute('opacity', (0.22 + h * 0.78).toFixed(3));
+    brasaCore.setAttribute('opacity', Math.max(0, (h - 0.12) * 1.12).toFixed(3));
+    brasaFaceta.setAttribute('opacity', (h * 0.36).toFixed(3));
+    brasaFaceta2.setAttribute('opacity', (h * 0.28).toFixed(3));
+  }
+
+  function lanzarExplosionCeniza(x, y, cantidad, calorExtra = 0) {
     for (let i = 0; i < cantidad; i++) {
       const ang = Math.random() * Math.PI * 2;
       const vel = Math.random() * 5.2 + 1.2;
-      const esBrasa = Math.random() < 0.22;
+      const probBrasa = 0.22 + calorExtra * 0.38;
+      const esBrasa = Math.random() < probBrasa;
+      const colorBrasa = Math.random() < calorExtra ? '#fde047' : (Math.random() > 0.35 ? '#fb923c' : '#ef4444');
       particulasCeniza.push({
         x, y,
         vx: Math.cos(ang) * vel,
-        vy: Math.sin(ang) * vel - (esBrasa ? 2.2 : 1.0),
-        r: esBrasa ? Math.random() * 2.5 + 1.5 : Math.random() * 9 + 4,
+        vy: Math.sin(ang) * vel - (esBrasa ? 2.4 : 1.0),
+        r: esBrasa ? Math.random() * 2.5 + 1.3 : Math.random() * 9 + 4,
         alfa: esBrasa ? 1 : 0.65,
-        dec: esBrasa ? 0.024 : 0.015,
-        color: esBrasa ? '#fb923c' : (Math.random() > 0.5 ? '#475569' : '#64748b'),
+        dec: esBrasa ? 0.022 : 0.015,
+        color: esBrasa ? colorBrasa : (Math.random() > 0.5 ? '#475569' : '#64748b'),
         esBrasa
+      });
+    }
+  }
+
+  function lanzarPolvoCaja(x, y, cantidad) {
+    for (let i = 0; i < cantidad; i++) {
+      const ang = -Math.PI * 0.1 - Math.random() * Math.PI * 0.8;
+      const vel = Math.random() * 3.0 + 1.0;
+      particulasCeniza.push({
+        x: x + (Math.random() - 0.5) * 28,
+        y: y + (Math.random() - 0.5) * 14,
+        vx: Math.cos(ang) * vel,
+        vy: Math.sin(ang) * vel - 0.5,
+        r: Math.random() * 5 + 2.5,
+        alfa: 0.58,
+        dec: 0.025,
+        color: Math.random() > 0.45 ? '#e2e8f0' : '#94a3b8',
+        esBrasa: false
       });
     }
   }
 
   function animarCeniza() {
     ctxCeniza.clearRect(0, 0, ancho, alto);
+
+    if (calorBrasa > 0) {
+      calorBrasa = Math.max(0, calorBrasa - 0.0026);
+      actualizarBrasaVisual();
+      if (calorBrasa > 0.35 && modal.classList.contains('visible') && Math.random() < calorBrasa * 0.25) {
+        particulasCeniza.push({
+          x: ancho / 2 + (Math.random() - 0.5) * 44,
+          y: alto / 2 - 42 + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: -(1.4 + Math.random() * 1.6),
+          r: Math.random() * 1.9 + 1.0,
+          alfa: 0.92,
+          dec: 0.026,
+          color: Math.random() > 0.4 ? '#fde047' : '#fb923c',
+          esBrasa: true
+        });
+      }
+    }
+
     for (let i = particulasCeniza.length - 1; i >= 0; i--) {
       const p = particulasCeniza[i];
       p.vx *= 0.96;
-      p.vy += p.esBrasa ? 0.06 : -0.02;
+      p.vy += p.esBrasa ? 0.055 : -0.02;
       p.x += p.vx;
       p.y += p.vy;
       p.alfa -= p.dec;
@@ -862,23 +1438,55 @@ arbolito_html = """
   animarCeniza();
 
   // =========================================================
-  // 7. CONTROLES DEL MODAL
+  // 8. CONTROLES DEL MODAL Y SECUENCIA DE APERTURA
   // =========================================================
   const modal = document.getElementById('modal');
   const txtBroma = document.getElementById('texto-broma');
   const svgCarbon = document.getElementById('svg-carbon');
 
-  function abrirRegalo() {
+  function mostrarModalCarbon() {
     txtBroma.textContent = MENSAJE_BROMA;
     modal.classList.add('visible');
-    lanzarExplosionCeniza(ancho / 2, alto / 2, 42);
+    lanzarExplosionCeniza(ancho / 2, alto / 2, 42, 0.25);
+  }
+
+  function manejarToqueRegalo() {
+    if (estadoRegalo === 'abriendo') return;
+
+    if (estadoRegalo === 'abierto') {
+      reproducirRevelacionCarbon();
+      mostrarModalCarbon();
+      return;
+    }
+
+    toquesRegalo++;
+    if (toquesRegalo === 1) {
+      shakeTiempo = 0.45;
+      shakeIntensidad = 1.0;
+      reproducirGolpeRegalo(1);
+      lanzarPolvoCaja(regaloPantalla.x, regaloPantalla.y, 10);
+    } else if (toquesRegalo === 2) {
+      shakeTiempo = 0.45;
+      shakeIntensidad = 1.65;
+      reproducirGolpeRegalo(2);
+      lanzarPolvoCaja(regaloPantalla.x, regaloPantalla.y - 10, 18);
+    } else {
+      estadoRegalo = 'abriendo';
+      progresoApertura = 0;
+      reproducirRevelacionCarbon();
+      lanzarExplosionCeniza(regaloPantalla.x, regaloPantalla.y - 12, 30, 0.15);
+      setTimeout(mostrarModalCarbon, 380);
+    }
   }
 
   function soplarCeniza() {
+    calorBrasa = Math.min(1, calorBrasa + 0.40);
+    actualizarBrasaVisual();
+    reproducirSoplido(calorBrasa);
     svgCarbon.classList.remove('sacudir');
     void svgCarbon.offsetWidth;
     svgCarbon.classList.add('sacudir');
-    lanzarExplosionCeniza(ancho / 2, alto / 2 - 40, 32);
+    lanzarExplosionCeniza(ancho / 2, alto / 2 - 40, 34, calorBrasa);
   }
 
   function cerrarModal() {
