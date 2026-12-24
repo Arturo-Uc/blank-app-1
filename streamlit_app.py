@@ -577,11 +577,11 @@ arbolito_html = """
           </svg>
         </div>
 
-        <div class="titulo-broma">¡Te tocó carbón! 🪨</div>
+        <div class="titulo-broma">¡Te tocó carbón!</div>
         <p class="texto-broma" id="texto-broma"></p>
 
         <div class="acciones-modal">
-          <button class="btn-sec ceniza" onclick="soplarCeniza()">💨 Soplar ceniza</button>
+          <button class="btn-sec ceniza" onclick="soplarCeniza()">Soplar ceniza</button>
           <button class="btn-sec" onclick="cerrarModal()">🎄 Ver arbolito</button>
         </div>
         <button class="btn-carta" onclick="voltearACarta()">📬 Leer cartita de Santa</button>
@@ -1791,7 +1791,7 @@ Y recuerda, ten cuidado con lo que deseas que podrías obtenerlo :).`;
     const totalMin = Math.ceil(ms / 60000);
     let mensaje = 'Todavía no es hora Faltan ' + formatearTiempo(ms);
     if (totalMin <= 1) {
-      mensaje = '¡Ya casi! Falta menos de un minuto 🎁';
+      mensaje = '¡Ya casi! Falta menos de un minuto';
     }
 
     if (avisoCandado) {
