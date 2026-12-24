@@ -120,12 +120,14 @@ arbolito_html = """
     padding: 18px;
     z-index: 20;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
   }
 
   .overlay-modal.visible {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
 
@@ -160,6 +162,7 @@ arbolito_html = """
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
   }
 
   /* Cara frontal: Carbón (broma) */
@@ -170,11 +173,10 @@ arbolito_html = """
     border: 1.5px solid rgba(245, 158, 11, 0.55);
     padding: 20px 20px 18px;
     text-align: center;
-    pointer-events: auto;
   }
 
-  .tarjeta-inner.volteada .cara-frontal {
-    pointer-events: none;
+  .overlay-modal.visible .tarjeta-inner:not(.volteada) .cara-frontal {
+    pointer-events: auto;
   }
 
   /* Cara trasera: Cartita de Santa (mensaje personal) */
@@ -188,10 +190,9 @@ arbolito_html = """
     display: flex;
     flex-direction: column;
     color: #3f2e21;
-    pointer-events: none;
   }
 
-  .tarjeta-inner.volteada .cara-trasera {
+  .overlay-modal.visible .tarjeta-inner.volteada .cara-trasera {
     pointer-events: auto;
   }
 
@@ -1682,6 +1683,7 @@ Un abrazo enorme.`;
   }
 
   function soplarCeniza() {
+    if (!modal.classList.contains('visible') || tarjetaInner.classList.contains('volteada')) return;
     calorBrasa = Math.min(1, calorBrasa + 0.40);
     actualizarBrasaVisual();
     reproducirSoplido(calorBrasa);
@@ -1692,6 +1694,7 @@ Un abrazo enorme.`;
   }
 
   function voltearACarta() {
+    if (!modal.classList.contains('visible')) return;
     clearTimeout(timerResetCarta);
     particulasCeniza.length = 0;
     tarjetaInner.classList.add('volteada');
@@ -1699,6 +1702,7 @@ Un abrazo enorme.`;
   }
 
   function volverACarbon() {
+    if (!modal.classList.contains('visible')) return;
     clearTimeout(timerResetCarta);
     tarjetaInner.classList.remove('volteada');
     reproducirVolteoCarta();
