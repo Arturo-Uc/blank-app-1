@@ -525,7 +525,7 @@ arbolito_html = """
 
   // Mensaje de broma (cara del carbón):
   const MENSAJE_BROMA = `¡Feliz Navidad Ingrid!🎄
-Santa te trajo carbón porque te portaste mal🤭 pero siempre tendrás otra oportunidad el siguiente año 😁.`;
+Santa te trajo carbón porque te portaste mal😞 pero siempre tendrás otra oportunidad el siguiente año 😁.`;
 
   // Cartita de Santa:
   const TITULO_CARTA = "Cartita de Santa";
